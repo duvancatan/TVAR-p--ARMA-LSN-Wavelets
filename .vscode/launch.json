@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Single example (S1, T=1024)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_single_example.py", "args": ["--scenario", "S1", "--T", "1024"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Monte Carlo (quick: 20 reps, T=512 1024)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_monte_carlo.py", "args": ["--reps", "20", "--sizes", "512", "1024"],
+      "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Summarise Monte Carlo", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/scripts/summarize_mc.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Make figures", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/scripts/make_figures.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ]
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.venv/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz
+*-eps-converted-to.pdf

@@ -1,0 +1,1 @@
+9600 replications in 1617s -> /home/claude/Project_LSN_TVAR/scripts/../results/mc_raw.csv
