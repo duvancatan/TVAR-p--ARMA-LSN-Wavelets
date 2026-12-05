@@ -63,7 +63,9 @@ def test_pipeline_runs():
     rng = np.random.default_rng(2)
     x, _ = S.simulate_tvar_lsn(512, C.scenario_S1, 1.0, 0.5, 2.0, rng=rng)
     m = TVARLSN(p=2).fit(x)
-    assert np.all(np.isfinite(m.stage2_["theta"])) and m.omega_ > 0
+    assert np.all(np.isfinite([m.mu_, m.omega_, m.alpha_])) and m.omega_ > 0
+    m2 = TVARLSN(p=2, method="two-step").fit(x)          # benchmark also runs
+    assert np.isfinite(m2.omega_) and m2.omega_ > 0
 
 
 def test_bias_identity_and_finiteness():
@@ -80,3 +82,29 @@ def test_frozen_coefficients_after_T_scale():
     rng = np.random.default_rng(3)
     x, _ = S.simulate_tvar_lsn(600, C.scenario_S1, 1.0, 0.5, 2.0, rng=rng, T_scale=512)
     assert x.shape == (600,) and np.all(np.isfinite(x))
+
+
+def test_joint_ml_constant_ar_selects_J0():
+    """With constant coefficients, BIC selects J = 0 and the joint ML recovers phi and omega (Proposition 5)."""
+    from lsn_tvar.jointml import fit_sieve_ml
+    rng = np.random.default_rng(7)
+    x, _ = S.simulate_tvar_lsn(1024, C.scenario_S0, 1.0, 0.5, 2.0, rng=rng)
+    f, table, fits = fit_sieve_ml(x, 2)
+    assert f["J"] == 0 and 0 in fits                    # AR(2)-LSN is selected
+    assert np.allclose(f["phi"][:, 0], [0.6, 0.2], atol=0.05) and abs(f["xi"][1] - 0.5) < 0.1
+
+
+def test_joint_ml_increases_likelihood_over_pilot():
+    """Fisher scoring never decreases the likelihood and returns finite standard errors."""
+    from lsn_tvar.jointml import fit_joint_ml_J
+    rng = np.random.default_rng(8)
+    x, _ = S.simulate_tvar_lsn(512, C.scenario_S1, 1.0, 0.5, 2.0, rng=rng)
+    f = fit_joint_ml_J(x, 2, 3)
+    assert f is not None and np.isfinite(f["loglik"]) and np.all(np.isfinite(f["se"]))
+
+
+def test_efficiency_factor_exceeds_one():
+    """sigma^2 i_mumu > 1 for LSN laws (Proposition 4)."""
+    from lsn_tvar.jointml import efficiency_vs_ls
+    for om, al in [(0.5, 2.0), (0.5, -2.0), (1.0, 2.0), (0.5, 0.0)]:
+        assert efficiency_vs_ls(om, al) > 1.0

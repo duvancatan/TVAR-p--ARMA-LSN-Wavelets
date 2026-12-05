@@ -163,7 +163,7 @@ def profile_loglik(r, mu_grid):
 
 
 # --------------------------------------------------------------------------------------------
-# Second-order (k/n) bias of the two-step estimator (Proposition 6 of the article)
+# Second-order (k/n) bias of the two-step estimator (Proposition 8 of the article)
 # --------------------------------------------------------------------------------------------
 def _score_obs(y, omega, alpha):
     """Per-observation score (s_mu, s_omega, s_alpha) as a function of y = r - mu > 0 (array, shape (3, len(y)))."""
@@ -200,7 +200,7 @@ def lsn_expectations(omega, alpha, n_grid=6001, zmax=14.0):
 
 def second_order_bias(theta, k, n):
     """
-    Leading k/n bias of the two-step local MLE (Proposition 6):
+    Leading k/n bias of the two-step local MLE (Proposition 8):
         b = (k / 2n) I^{-1} [ sigma^2 E(d^2 s/dr^2) - E((d s/dr)(eps - m1)) ].
     Returns the bias vector for (mu, omega, alpha); the corrected estimator is theta - b.
     """

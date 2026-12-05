@@ -8,7 +8,7 @@ summarize_mc.py -- Turn results/mc_raw.csv into the summary tables of Section 4 
 Usage: python scripts/summarize_mc.py
 """
 
-import os, sys                                        # paths and interpreter
+import os, re, sys                                        # paths, regular expressions and interpreter
 import numpy as np                                    # numerical arrays
 import pandas as pd                                   # data frames
 
@@ -17,7 +17,7 @@ from lsn_tvar import lsn                              # LSN moments and quantile
 
 RES = os.path.join(os.path.dirname(__file__), "..", "results")  # results folder
 TRUE = {"P1": (1.0, 0.5, 2.0), "P2": (1.0, 0.5, -2.0), "P3": (1.0, 1.0, 2.0)}  # (mu, omega, alpha)
-MODELS = ["AR-N", "AR-LSN", "TVAR-N", "TVAR-LSN"]      # competing models (fixed order)
+MODELS = ["AR-N", "AR-LSN", "TVAR-N", "TVAR-LSN-2S", "TVAR-LSN"]  # competing models (fixed order)
 NAMES = ["mu", "omega", "alpha"]                       # innovation parameters
 
 
@@ -42,9 +42,12 @@ def table_mise(df):
         row = dict(scenario=sc, T=T)
         for i in (1, 2):                              # phi_1, phi_2
             row[f"ar_{i}"] = 100 * g[f"ise{i}_ar"].mean()  # classical AR(p)
+            row[f"ml_{i}"] = 100 * g[f"ise{i}_ml"].mean()  # joint sieve ML (proposed)
             for wav in ("haar", "db4"):               # wavelet bases
                 for rule in ("none", "hard", "soft"): # rules
                     row[f"{wav}_{rule}_{i}"] = 100 * g[f"ise{i}_{wav}_{rule}"].mean()
+        row["J_mode"] = int(g["J_ml"].mode().iloc[0])   # most frequent BIC resolution
+        row["J_min"], row["J_max"] = int(g["J_ml"].min()), int(g["J_ml"].max())  # range of selected J
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -56,9 +59,9 @@ def table_stage2(df):
         row = dict(param=pn, scenario=sc, T=T, kappa=kappa(pn, T), kappa_hat=np.nanmedian(g["kappa_hat"]))
         for j, nm in enumerate(NAMES):
             tv = TRUE[pn][j]                          # true value
-            for tag, col in (("ts", f"{nm}_hat"), ("bc", f"{nm}_bc"), ("ar", f"{nm}_ar"), ("or", f"{nm}_or")):
+            for tag, col in (("ml", f"{nm}_ml"), ("ts", f"{nm}_hat"), ("bc", f"{nm}_bc"), ("ar", f"{nm}_ar"), ("or", f"{nm}_or")):
                 row[f"{tag}_{nm}_med"], row[f"{tag}_{nm}_rmse"] = medrmse(g[col].to_numpy(float), tv)
-            for tag, est, se in (("ts", f"{nm}_hat", f"{nm}_se"), ("or", f"{nm}_or", f"{nm}_or_se")):
+            for tag, est, se in (("ml", f"{nm}_ml", f"{nm}_ml_se"), ("ts", f"{nm}_hat", f"{nm}_se"), ("or", f"{nm}_or", f"{nm}_or_se")):
                 v, s = g[est].to_numpy(float), g[se].to_numpy(float)  # estimates and standard errors
                 ok = np.isfinite(v) & np.isfinite(s)  # usable replications
                 row[f"{tag}_{nm}_cp"] = np.mean(np.abs(v[ok] - tv) <= 1.96 * s[ok])  # 95% Wald coverage
@@ -89,12 +92,13 @@ def bold_best(vals, fmt, key):
 
 
 def latex_mise(t):
+    """Rows: scenario x T; cells: MISE x 100 of phi_1/phi_2 for AR(2), Haar LS (none, hard), D8 LS hard, joint ML; J mode."""
     lines = []
     for _, r in t.iterrows():
         cells = [r.scenario, f"{int(r['T'])}", f"{r['ar_1']:.2f}/{r['ar_2']:.2f}"]
-        for wav in ("haar", "db4"):
-            for rule in ("none", "hard", "soft"):
-                cells.append(f"{r[f'{wav}_{rule}_1']:.2f}/{r[f'{wav}_{rule}_2']:.2f}")
+        for key in ("haar_none", "haar_hard", "db4_hard", "ml"):
+            cells.append(f"{r[f'{key}_1']:.2f}/{r[f'{key}_2']:.2f}")
+        cells.append(f"{int(r['J_mode'])} [{int(r['J_min'])},{int(r['J_max'])}]")
         lines.append(" & ".join(cells) + r" \\")
     return "\n".join(lines)
 
@@ -115,16 +119,28 @@ def latex_stage2(t, scen, tags=("ts", "bc", "or")):
     return "\n".join(lines)
 
 
-def latex_forecast(t, pn):
-    """Rows: scenario x T; cells: relative RMSE (4 models) and 90% coverage (4 models); best in bold."""
+def latex_stage2_multi(t, scens, tags):
+    """Like latex_stage2 but stacks several scenarios, with the scenario name as the first column."""
+    blocks = []
+    for sc in scens:
+        rows = latex_stage2(t, sc, tags).split("\n")   # rows of one scenario
+        rows = [r if r == r"\midrule" else f"{sc} & " + r for r in rows]  # prefix the scenario
+        rows = [r.replace(r"\midrule", r"\cmidrule{2-%d}" % (4 + 3 * len(tags))) for r in rows]  # light rules inside a scenario
+        blocks.append("\n".join(rows))
+    return "\n\\midrule\n".join(blocks)
+
+
+def latex_forecast(t, pn, what=("cover", "is")):
+    """Rows: scenario x T; for each measure in `what`, one cell per model (best in bold)."""
+    fmt = {"rmse": ("{:.3f}", lambda v: v), "cover": ("{:.3f}", lambda v: abs(v - 0.90)), "is": ("{:.2f}", lambda v: v)}
     lines = []
     d = t[t.param == pn]
     for sc in sorted(d.scenario.unique()):
         for _, r in d[d.scenario == sc].iterrows():
             cells = [sc, f"{int(r['T'])}"]
-            cells += bold_best([r[f"rmse_{m}"] for m in MODELS], "{:.3f}", lambda v: v)
-            cells += bold_best([r[f"cover_{m}"] for m in MODELS], "{:.3f}", lambda v: abs(v - 0.90))
-            cells += bold_best([r[f"is_{m}"] for m in MODELS], "{:.2f}", lambda v: v)
+            for w in what:
+                f, key = fmt[w]
+                cells += bold_best([r[f"{w}_{m}"] for m in MODELS], f, key)
             lines.append(" & ".join(cells) + r" \\")
         if sc != "S3":
             lines.append(r"\midrule")
@@ -139,12 +155,18 @@ if __name__ == "__main__":
     with open(os.path.join(RES, "tab_mise.tex"), "w") as f:
         f.write(latex_mise(ta))
     for sc in ("S0", "S1", "S2", "S3"):
-        with open(os.path.join(RES, f"tab_stage2_{sc}.tex"), "w") as f:
-            f.write(latex_stage2(tb, sc))
-    with open(os.path.join(RES, "tab_stage2_S0_ar.tex"), "w") as f:  # S0: AR-LSN vs TVAR-LSN vs oracle
-        f.write(latex_stage2(tb, "S0", tags=("ar", "ts", "or")))
+        with open(os.path.join(RES, f"tab_stage2_{sc}.tex"), "w") as f:  # joint ML vs two-step vs oracle
+            f.write(latex_stage2(tb, sc, tags=("ml", "ts", "or")))
+    with open(os.path.join(RES, "tab_stage2_bc.tex"), "w") as f:  # S1-S3: two-step vs bias-corrected
+        f.write(latex_stage2_multi(tb, ("S1", "S2", "S3"), tags=("ts", "bc")))
+    with open(os.path.join(RES, "tab_arlsn.tex"), "w") as f:  # misspecified AR-LSN (ML, J = 0) under time variation
+        body = latex_stage2_multi(tb, ("S1", "S2", "S3"), tags=("ar",))
+        body = re.sub(r"^(S\d & P\d & \d+) & [0-9.]+ &", r"\1 &", body, flags=re.M)  # drop kappa (two-step only)
+        f.write(body.replace(r"\cmidrule{2-7}", r"\cmidrule{2-6}"))
     for pn in ("P1", "P2", "P3"):
-        with open(os.path.join(RES, f"tab_forecast_{pn}.tex"), "w") as f:
-            f.write(latex_forecast(tc, pn))
+        with open(os.path.join(RES, f"tab_forecast_{pn}.tex"), "w") as f:  # coverage and interval score
+            f.write(latex_forecast(tc, pn, ("cover", "is")))
+        with open(os.path.join(RES, f"tab_forecast_rmse_{pn}.tex"), "w") as f:  # relative RMSE
+            f.write(latex_forecast(tc, pn, ("rmse",)))
     pd.set_option("display.width", 250); pd.set_option("display.max_columns", 80)
     print(ta.round(2)); print(tb.round(3)); print(tc.round(3))

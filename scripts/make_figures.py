@@ -20,10 +20,12 @@ import matplotlib.ticker                              # tick formatters
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))  # import the package
 from lsn_tvar import lsn, coefficients as C, simulate as S  # model components
 from lsn_tvar.wavelets import fit_wavelet_tvar        # Stage 1
-from lsn_tvar.mle import fit_lsn_ml, profile_loglik   # Stage 2
+from lsn_tvar.mle import fit_lsn_ml, profile_loglik   # residual likelihood tools
+from lsn_tvar.jointml import fit_sieve_ml             # joint sieve ML (proposed estimator)
 
 FIG = os.path.join(os.path.dirname(__file__), "..", "figures")  # output folder
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600"]  # fixed categorical order: blue, orange, aqua, yellow
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]  # fixed categorical order: blue, orange, aqua, yellow, magenta
+MARKERS = ["o", "s", "^", "D", "v"]                    # secondary encoding so identity is never colour-alone
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"     # text inks and recessive grid colour
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
@@ -59,14 +61,15 @@ def fig_example_paths(T=1024, seed=7):
     fig, axes = plt.subplots(3, len(C.SCENARIOS), figsize=(8.8, 6.0), sharex=True)  # scenarios x 3 rows
     for col, (name, f) in enumerate(C.SCENARIOS.items()):  # loop over scenarios
         x, _ = S.simulate_tvar_lsn(T, f, 1.0, 0.5, 2.0, rng=rng)  # simulate with P1
-        st = fit_wavelet_tvar(x, 2)                   # Haar + hard thresholding
+        st = fit_wavelet_tvar(x, 2)                   # two-step benchmark: Haar LS + hard thresholding
+        fj, _, _ = fit_sieve_ml(x, 2)                 # proposed: joint sieve ML (BIC resolution)
         axes[0, col].plot(u, x, color=SERIES[0], lw=0.8)  # the series
         axes[0, col].set_title(name, color=INK)       # scenario name
         for row in (1, 2):                            # phi_1 and phi_2
             ax = axes[row, col]
             ax.plot(u, f(u)[row - 1], color=INK2, lw=2.0, label="true")  # true function
-            ax.plot(u, st["phi_ls"][row - 1], color=SERIES[2], lw=1.0, label="LS (no threshold)")  # linear
-            ax.plot(u, st["phi"][row - 1], color=SERIES[1], lw=2.0, label="hard threshold")  # nonlinear
+            ax.plot(u, st["phi"][row - 1], color=SERIES[1], lw=1.0, label="two-step (LS + hard threshold)")  # benchmark
+            ax.plot(u, fj["phi"][row - 1], color=SERIES[0], lw=2.0, label=f"joint sieve ML")  # proposed
         axes[0, 0].set_ylabel("$x_{t,T}$")            # row labels
         axes[1, 0].set_ylabel(r"$\phi_1(u)$"); axes[2, 0].set_ylabel(r"$\phi_2(u)$")
     for ax in axes[2]: ax.set_xlabel("u = t/T")       # common x label
@@ -97,17 +100,24 @@ def fig_profile_loglik(n=1000, seed=3):
     save(fig, "fig_profile_loglik")
 
 
+def _band_one(args):
+    """Simulate one path and return the joint sieve ML estimate of phi (worker for fig_mc_bands)."""
+    name, seed_seq, T = args                          # scenario name, seed, length
+    rng = np.random.default_rng(seed_seq)             # independent stream
+    x, _ = S.simulate_tvar_lsn(T, C.SCENARIOS[name], 1.0, 0.5, 2.0, rng=rng)  # P1 path
+    return fit_sieve_ml(x, 2)[0]["phi"]               # BIC-selected joint ML estimate
+
+
 def fig_mc_bands(reps=100, T=1024, seed=11):
-    """Pointwise median and 5%-95% band of the hard-threshold estimator over `reps` replications (P1)."""
+    """Pointwise median and 5%-95% band of the joint sieve ML estimator over `reps` replications (P1)."""
+    from multiprocessing import Pool                  # replications run in parallel
     ss = np.random.SeedSequence(seed)                 # seed tree
     u = np.arange(1, T + 1) / T
     fig, axes = plt.subplots(2, len(C.SCENARIOS), figsize=(8.8, 4.2), sharex=True)
     for col, (name, f) in enumerate(C.SCENARIOS.items()):
-        est = np.empty((reps, 2, T))                  # storage for phi_hat curves
-        for r in range(reps):
-            rng = np.random.default_rng(ss.spawn(1)[0])  # independent stream
-            x, _ = S.simulate_tvar_lsn(T, f, 1.0, 0.5, 2.0, rng=rng)
-            est[r] = fit_wavelet_tvar(x, 2)["phi"]    # store the estimate
+        jobs = [(name, s_, T) for s_ in ss.spawn(reps)]  # one independent seed per replication
+        with Pool() as pool:
+            est = np.array(pool.map(_band_one, jobs))     # (reps, 2, T) estimated curves
         for row in (0, 1):
             ax = axes[row, col]
             lo, med, hi = np.percentile(est[:, row], [5, 50, 95], axis=0)  # pointwise quantiles
@@ -115,10 +125,11 @@ def fig_mc_bands(reps=100, T=1024, seed=11):
             ax.plot(u, med, color=SERIES[0], lw=1.5, label="median estimate")
             ax.plot(u, f(u)[row], color=INK, lw=1.0, ls="--", label="true")
         axes[0, col].set_title(name, color=INK)
+        print("bands", name, "done", flush=True)      # progress
     axes[0, 0].set_ylabel(r"$\phi_1(u)$"); axes[1, 0].set_ylabel(r"$\phi_2(u)$")
     for ax in axes[1]: ax.set_xlabel("u = t/T")
-    axes[1, -1].legend(loc="lower left", fontsize=7)
-    fig.tight_layout()
+    h, l = axes[1, -1].get_legend_handles_labels()   # one shared legend below the panels
+    fig.tight_layout(rect=(0, 0.06, 1, 1)); fig.legend(h, l, loc="lower center", ncol=3, fontsize=8)
     save(fig, "fig_mc_bands")
 
 
@@ -129,14 +140,15 @@ def fig_forecast(pn="P1"):
     if not os.path.exists(path):                      # summary not available yet
         print("skip fig_forecast: run summarize_mc.py first"); return
     t = pd.read_csv(path); t = t[t.param == pn]       # one innovation set
-    models = ["AR-N", "AR-LSN", "TVAR-N", "TVAR-LSN"] # fixed order -> fixed colours
+    models = ["AR-N", "AR-LSN", "TVAR-N", "TVAR-LSN-2S", "TVAR-LSN"]  # fixed order -> fixed colours
     scen = sorted(t.scenario.unique())                # S0..S3
     fig, axes = plt.subplots(2, len(scen), figsize=(7.4, 4.4), sharex=True)
     for c, sc in enumerate(scen):
         d = t[t.scenario == sc].sort_values("T")      # rows of this scenario
-        for m, col in zip(models, SERIES):            # one line per model
-            axes[0, c].plot(d["T"], d[f"is_{m}"], color=col, marker="o", ms=4, label=m)
-            axes[1, c].plot(d["T"], d[f"cover_{m}"], color=col, marker="o", ms=4, label=m)
+        for m, col, mk in zip(models, SERIES, MARKERS):  # one line per model, colour + marker
+            lab = "TVAR-LSN (joint ML)" if m == "TVAR-LSN" else ("TVAR-LSN (two-step)" if m == "TVAR-LSN-2S" else m)
+            axes[0, c].plot(d["T"], d[f"is_{m}"], color=col, marker=mk, ms=4, label=lab)
+            axes[1, c].plot(d["T"], d[f"cover_{m}"], color=col, marker=mk, ms=4, label=lab)
         axes[1, c].axhline(0.90, color=INK2, lw=1, ls="--")  # nominal level
         axes[0, c].set_title(sc, color=INK); axes[0, c].set_xscale("log", base=2)
         axes[1, c].set_xlabel("T")
@@ -151,7 +163,7 @@ def fig_forecast(pn="P1"):
     for ax in axes[1]:
         ax.set_ylim(0.5, 1.02)
     h, l = axes[0, 0].get_legend_handles_labels()
-    fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.legend(h, l, loc="lower center", ncol=4)
+    fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.legend(h, l, loc="lower center", ncol=5, fontsize=7)
     save(fig, f"fig_forecast_{pn}")
 
 

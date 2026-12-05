@@ -136,7 +136,7 @@ def fit_wavelet_tvar(x, p, J=None, wavelet="haar", coarse=0, rule="hard", thr="i
     phi_hat = np.vstack([B @ theta_thr[1 + i * D_: 1 + (i + 1) * D_] for i in range(p)])  # phi_i(t/T) on t = 1..T
     phi_ls = np.vstack([B @ theta[1 + i * D_: 1 + (i + 1) * D_] for i in range(p)])        # unthresholded version
     r_stage2 = theta[0] + np.sqrt(n / (n - k)) * resid  # variance-corrected LS residuals: c_hat + sqrt(n/(n-k)) eta_hat
-    dbar = D[:, 1:].mean(axis=0)                      # average non-intercept regressor d_bar (Proposition 5)
+    dbar = D[:, 1:].mean(axis=0)                      # average non-intercept regressor d_bar (Proposition 7)
     v_a = float(dbar @ cov[1:, 1:] @ dbar)            # Var(d_bar' theta_tilde): extra variance of mu_hat from Stage 1
     return dict(intercept=theta_thr[0], theta=theta, theta_thr=theta_thr, se=se, sigma2=s2,
                 phi=phi_hat, phi_ls=phi_ls, B=B, is_det=is_det, level=level, J=J, p=p,

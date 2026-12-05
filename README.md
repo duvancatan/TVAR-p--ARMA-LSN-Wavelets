@@ -1,4 +1,4 @@
-# TVAR(*p*)-LSN: Time-Varying Autoregressive Models with Logarithmic Skew-Normal Innovations, Wavelet Estimation of the Coefficient Functions and Maximum Likelihood Estimation of the Innovation Law
+# TVAR(*p*)-LSN: Time-Varying Autoregressive Models with Logarithmic Skew-Normal Innovations and Their Joint Wavelet Sieve Maximum Likelihood Estimation
 
 Companion repository of the manuscript submitted to ***Mathematics*** (MDPI).
 
@@ -13,7 +13,7 @@ Instituto de Matemáticas, Universidad de Antioquia, Medellín, Colombia. \* Cor
 
 ## Abstract
 
-We introduce the TVAR(*p*)-LSN model, an autoregression of order *p* whose coefficients are Lipschitz functions of rescaled time and whose innovations follow a logarithmic skew-normal (LSN) law: a positive, right-skewed distribution with finite moments of every real order, no moment generating function and a moment-indeterminate law. The process is locally stationary in the sense of Dahlhaus. The coefficient functions are estimated by projecting them on a wavelet basis, computing the empirical wavelet coefficients by least squares and applying nonlinear thresholding with coefficient-specific thresholds. The location and the two LSN parameters are then estimated by maximum likelihood from the first-stage residuals. We prove that the likelihood is unbounded at the threshold but that a consistent and asymptotically normal interior local maximiser exists, that the Fisher information is non-singular for every shape value (including the log-normal case), that estimating the coefficient functions inflates only the variance of the location estimator to first order, and we derive the second-order bias induced by the first stage together with a bias-corrected estimator. A Monte Carlo study with four coefficient scenarios, three innovation laws and four sample sizes compares the proposed model with the classical constant-coefficient AR(*p*) model under Gaussian and LSN innovations and with a Gaussian time-varying AR(*p*) model.
+We introduce the TVAR(*p*)-LSN model, an autoregression of order *p* whose coefficients are Lipschitz functions of rescaled time and whose innovations follow a logarithmic skew-normal (LSN) law. The model is estimated **entirely by maximum likelihood**. The coefficient functions are expanded in a wavelet basis, and the wavelet coefficients and the LSN parameters (location, scale, shape) are estimated **jointly** by Fisher scoring on the exact conditional likelihood. The resolution of the wavelet sieve is chosen by BIC, so the constant-coefficient AR(*p*)-LSN model is its coarsest member. We prove that the likelihood is unbounded at the threshold but that, for a fixed resolution, a consistent and asymptotically normal interior local maximiser exists. We also prove that the BIC selects the true resolution and that the ML estimator of every wavelet coefficient is more efficient than least squares by the factor $\sigma^2 i_{\mu\mu}>1$. A Monte Carlo study compares the joint estimator with a two-step estimator (wavelet least squares + thresholding + residual ML) and with classical AR(*p*) models.
 
 ## The model
 
@@ -22,10 +22,13 @@ x_{t,T}=\mu+\sum_{i=1}^{p}\phi_i\!\left(\tfrac{t}{T}\right)x_{t-i,T}+\varepsilon
 \qquad \varepsilon_t\overset{iid}{\sim}\mathrm{LSN}(0,\omega,\alpha),\qquad \log\varepsilon_t\sim\mathrm{SN}(0,\omega,\alpha).
 $$
 
-**Estimation (Algorithm 1 of the paper).**
-1. **Stage 1 (wavelets).** Project each $\phi_i$ on $V_J$ with $2^{J-1}\le\sqrt T<2^J$, compute the least-squares wavelet coefficients, and threshold the detail coefficients with individual thresholds $\hat\sigma_{ijk}\sqrt{2\log\#\mathcal J_T}$.
-2. **Stage 2 (maximum likelihood).** Estimate $(\mu,\omega,\alpha)$ by the interior local maximiser of the LSN likelihood of the variance-corrected residuals. Report the contamination ratio $\hat\kappa_T$, and apply the second-order bias correction when $\hat\kappa_T<0.5$.
-3. **Prediction.** Use the one-step-ahead LSN predictive law with the coefficients frozen at $u=1$.
+**Estimation (Algorithm 1 of the paper: joint sieve maximum likelihood).**
+1. For $J=0,1,\dots$ restrict $\phi_i(u)=\boldsymbol b(u)'\boldsymbol\theta_i$ to the wavelet space $V_J$.
+2. Maximise the LSN log-likelihood $\ell(\boldsymbol\theta,\mu,\omega,\alpha)=\sum_t\log g\big(x_t-\mu-\boldsymbol d_t'\boldsymbol\theta;\omega,\alpha\big)$ **jointly** over the wavelet coefficients and $(\mu,\omega,\alpha)$. Use Fisher scoring with step halving, starting from least squares.
+3. Select $J$ by $\mathrm{BIC}(J)=-2\ell+(p2^J+3)\log n$. $J=0$ is the AR(*p*)-LSN model.
+4. Predict with the LSN predictive law, with the coefficients frozen at $u=1$.
+
+The two-step estimator (Algorithm 2: wavelet LS with individual thresholds, followed by residual ML with second-order bias correction) is implemented as a benchmark.
 
 ---
 
@@ -47,9 +50,10 @@ TVAR-p--ARMA-LSN-Wavelets/
 │   ├── lsn.py                    LSN law: density, cdf (Owen's T), quantiles, random numbers, moments of any real order
 │   ├── coefficients.py           coefficient scenarios S0–S3 and the check of Assumption (A2)
 │   ├── simulate.py               simulator of TVAR(p)-LSN paths
-│   ├── wavelets.py               wavelet basis, least-squares design, thresholding (Stage 1)
-│   ├── mle.py                    likelihood, score, information, local MLE, MPS, profile likelihood, bias correction (Stage 2)
-│   └── estimator.py              class TVARLSN: Algorithm 1 and prediction
+│   ├── wavelets.py               wavelet basis, regression design, least squares + thresholding (pilot / benchmark)
+│   ├── mle.py                    LSN likelihood, score, information, residual MLE, MPS, profile likelihood, bias correction
+│   ├── jointml.py                joint sieve ML: Fisher scoring for (theta, mu, omega, alpha), BIC resolution choice (proposed)
+│   └── estimator.py              class TVARLSN: method="joint" (Algorithm 1) or "two-step" (Algorithm 2), prediction
 │
 ├── scripts/                  scripts that produce every numerical result of the paper
 │   ├── run_monte_carlo.py        Monte Carlo study and comparison with classical AR(p) models (Section 4)
@@ -75,21 +79,23 @@ TVAR-p--ARMA-LSN-Wavelets/
 | Figure 3 | Monte Carlo bands of $\hat\phi_i$ | `scripts/make_figures.py` (`fig_mc_bands`) | `figures/fig_mc_bands.*` |
 | Figure 4 | Profile log-likelihood of $\mu$ | `scripts/make_figures.py` (`fig_profile_loglik`) | `figures/fig_profile_loglik.*` |
 | Figure 5 | Interval score and coverage, set P1 | `scripts/make_figures.py` (`fig_forecast`) | `figures/fig_forecast_P1.*` |
-| Table 1 | MISE of $\hat\phi_1,\hat\phi_2$: AR(2) vs wavelet estimators | `scripts/summarize_mc.py` | `results/tab_mise.*` |
-| Table 2 | Stage 2 in S1: two-step, bias-corrected, oracle | `scripts/summarize_mc.py` | `results/tab_stage2_S1.tex`, `results/tab_stage2.csv` |
-| Table 3 | Stage 2 in S0: AR-LSN vs TVAR-LSN vs oracle | `scripts/summarize_mc.py` | `results/tab_stage2_S0_ar.tex` |
-| Table 4 | One-step-ahead forecasts, set P1 | `scripts/summarize_mc.py` | `results/tab_forecast_P1.tex`, `results/tab_forecast.csv` |
-| Tables A1–A2 | Stage 2 in S2 and S3 | `scripts/summarize_mc.py` | `results/tab_stage2_S2.tex`, `results/tab_stage2_S3.tex` |
-| Table A3 | Misspecified AR-LSN estimator | `scripts/summarize_mc.py` | `results/tab_stage2.csv` (columns `ar_*`) |
-| Tables A4–A5 | One-step-ahead forecasts, sets P2 and P3 | `scripts/summarize_mc.py` | `results/tab_forecast_P2.tex`, `results/tab_forecast_P3.tex` |
-| Propositions 5–6 | Two-step variance and second-order bias | `src/lsn_tvar/wavelets.py` (`v_a`), `src/lsn_tvar/mle.py` (`second_order_bias`) | — |
+| Table 1 | MISE of $\hat\phi_1,\hat\phi_2$: AR(2), least-squares wavelet and joint sieve ML estimators | `scripts/summarize_mc.py` | `results/tab_mise.*` |
+| Table 2 | Innovation law in S1: joint ML vs two-step vs oracle | `scripts/summarize_mc.py` | `results/tab_stage2_S1.tex`, `results/tab_stage2.csv` |
+| Tables 3–4 | One-step-ahead forecasts (coverage, interval score), sets P1 and P3 | `scripts/summarize_mc.py` | `results/tab_forecast_P1.tex`, `results/tab_forecast_P3.tex`, `results/tab_forecast.csv` |
+| Tables A1–A3 | Innovation law in S0, S2, S3 | `scripts/summarize_mc.py` | `results/tab_stage2_S0.tex`, `results/tab_stage2_S2.tex`, `results/tab_stage2_S3.tex` |
+| Table A4 | Two-step estimator with and without bias correction | `scripts/summarize_mc.py` | `results/tab_stage2_bc.tex` |
+| Table A5 | Misspecified AR(2)-LSN (ML with $J=0$) under time variation | `scripts/summarize_mc.py` | `results/tab_arlsn.tex` |
+| Table A6 | One-step-ahead forecasts, set P2 | `scripts/summarize_mc.py` | `results/tab_forecast_P2.tex` |
+| Tables A7–A9 | Relative RMSE of point forecasts, sets P1–P3 | `scripts/summarize_mc.py` | `results/tab_forecast_rmse_P*.tex` |
+| Theorem 3, Propositions 4–5 | Joint sieve ML, efficiency factor $\sigma^2 i_{\mu\mu}$, BIC resolution | `src/lsn_tvar/jointml.py` (`fit_joint_ml_J`, `fit_sieve_ml`, `efficiency_vs_ls`) | — |
+| Propositions 7–8 | Two-step variance and second-order bias (benchmark) | `src/lsn_tvar/wavelets.py` (`v_a`), `src/lsn_tvar/mle.py` (`second_order_bias`) | — |
 
 ## Simulation design (Section 4)
 
 * **Scenarios:** S0 (constant coefficients), S1 (smooth), S2 (steep Lipschitz transition), S3 (jumps; robustness check).
 * **Innovation sets:** P1 $(\omega,\alpha)=(0.5,2)$, P2 $(0.5,-2)$, P3 $(1,2)$; in all sets $\mu=1$ and $p=2$.
-* **Sample sizes:** $T\in\{512,1024,2048,4096\}$, with $R=200$ replications per cell and $H=T/8$ out-of-sample points.
-* **Competing models:** AR-N (classical AR(*p*), OLS, Gaussian), AR-LSN, TVAR-N, and TVAR-LSN (proposed).
+* **Sample sizes:** $T\in\{512,1024,2048,4096\}$, with $R=100$ replications per cell and $H=T/8$ out-of-sample points.
+* **Competing models:** AR-N (classical AR(*p*), OLS, Gaussian), AR-LSN (ML, $J=0$), TVAR-N (wavelet LS, Gaussian), TVAR-LSN two-step (benchmark), and TVAR-LSN joint sieve ML (proposed).
 * **Measures:** MISE of $\phi_i$; median and RMSE of $(\mu,\omega,\alpha)$; relative RMSE, 90% coverage and interval score of the one-step-ahead forecasts.
 
 ## Reproducing the results
@@ -102,13 +108,13 @@ cd TVAR-p--ARMA-LSN-Wavelets
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-pytest -q                                              # 9 unit tests
-python scripts/run_monte_carlo.py --reps 200 --workers 4   # ~27 min on 2 cores; writes results/mc_raw.csv
+pytest -q                                              # 12 unit tests
+python scripts/run_monte_carlo.py --reps 100 --workers 4 --seed 20261204   # about 1 hour on 2 cores; writes results/mc_raw.csv
 python scripts/summarize_mc.py                         # Tables 1–4 and A1–A5
 python scripts/make_figures.py --reps 100              # Figures 1–5
 ```
 
-Seeds are fixed (`--seed 20261202`), so `results/` is reproduced exactly. For a quick check, run `python scripts/run_monte_carlo.py --reps 20 --sizes 512 1024`. In VS Code, open the folder and use the run configurations in `.vscode/launch.json`.
+Seeds are fixed (`--seed 20261204`), so `results/` is reproduced exactly. For a quick check, run `python scripts/run_monte_carlo.py --reps 20 --sizes 512 1024`. In VS Code, open the folder and use the run configurations in `.vscode/launch.json`.
 
 **Compiling the manuscript.** Run `cd manuscript && pdflatex Modelo_TVAR_p_LSN.tex`, twice. This requires a full TeX Live / MacTeX installation.
 
@@ -117,8 +123,8 @@ Seeds are fixed (`--seed 20261202`), so `results/` is reproduced exactly. For a 
 ```python
 import numpy as np
 from lsn_tvar import TVARLSN            # add src/ to PYTHONPATH
-model = TVARLSN(p=2, wavelet="haar", rule="hard").fit(x)   # x: 1-d numpy array
-print(model.summary())                  # mu, omega, alpha, s.e., kappa_hat
+model = TVARLSN(p=2, wavelet="haar").fit(x)   # joint sieve ML; x: 1-d numpy array
+print(model.summary())                  # mu, omega, alpha, s.e., selected J, BIC table
 phi_hat = model.phi_                    # estimated phi_i(t/T), shape (p, T)
 mean, band = model.forecast(x, h=5)     # predictive mean and 90% band
 ```
@@ -140,8 +146,8 @@ The full bibliography is in `manuscript/Modelo_TVAR_p_LSN.tex`.
 ```bibtex
 @article{CatanoMoran2026TVARLSN,
   author  = {Cata{\~n}o Salazar, Duv{\'a}n Humberto and Mor{\'a}n V{\'a}squez, Ra{\'u}l Alejandro},
-  title   = {{TVAR}(p)-{LSN}: Time-Varying Autoregressive Models with Logarithmic Skew-Normal Innovations,
-             Wavelet Estimation of the Coefficient Functions and Maximum Likelihood Estimation of the Innovation Law},
+  title   = {{TVAR}(p)-{LSN}: Time-Varying Autoregressive Models with Logarithmic Skew-Normal Innovations
+             and Their Joint Wavelet Sieve Maximum Likelihood Estimation},
   journal = {Mathematics},
   year    = {2026},
   note    = {Submitted}

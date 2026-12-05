@@ -7,10 +7,12 @@ u_t = min(t/T, 1), i.e. the coefficients stay at phi(1) after the estimation sam
 fits every model on the first T observations and evaluates one-step-ahead forecasts on the last H.
 
 Competing models (all of order p = 2):
-  AR-N      classical AR(p) with constant coefficients, OLS, Gaussian predictive law;
-  AR-LSN    constant-coefficient AR(p) with LSN innovations (OLS + local ML on the residuals);
-  TVAR-N    wavelet TVAR(p) (Haar, hard thresholding) with Gaussian predictive law;
-  TVAR-LSN  the proposed model (Algorithm 1), plus the bias-corrected (BC) Stage-2 estimator.
+  AR-N         classical AR(p) with constant coefficients, OLS, Gaussian predictive law;
+  AR-LSN       constant-coefficient AR(p) with LSN innovations, estimated by maximum likelihood (J = 0);
+  TVAR-N       wavelet TVAR(p) (Haar, least squares + hard thresholding) with Gaussian predictive law;
+  TVAR-LSN-2S  two-step benchmark: wavelet LS + local ML on residuals (+ bias correction, BC);
+  TVAR-LSN     the proposed estimator (Algorithm 1): joint sieve maximum likelihood of the wavelet
+               coefficients and (mu, omega, alpha), resolution J chosen by BIC.
 Recorded per replication: ISE of phi_1, phi_2 (Stage-1 variants and constant AR), Stage-2 estimates and
 standard errors (two-step, BC, AR-LSN, oracle) and forecast scores (RMSE relative to the infeasible oracle
 forecast, 90% interval coverage, interval score, log score).
@@ -28,7 +30,8 @@ from scipy.stats import norm                          # Gaussian predictive law
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))  # make the package importable
 from lsn_tvar import lsn, coefficients as C, simulate as S  # model components
 from lsn_tvar.wavelets import fit_wavelet_tvar, design_matrix  # Stage 1
-from lsn_tvar.mle import fit_lsn_ml, second_order_bias  # Stage 2
+from lsn_tvar.mle import fit_lsn_ml, second_order_bias  # two-step benchmark
+from lsn_tvar.jointml import fit_sieve_ml             # joint sieve maximum likelihood (proposed)
 
 PARAMS = {"P1": dict(mu=1.0, omega=0.5, alpha=2.0),   # right-skewed log-scale, light LSN tail
           "P2": dict(mu=1.0, omega=0.5, alpha=-2.0),  # left-skewed log-scale (mass close to the threshold)
@@ -93,26 +96,35 @@ def one_replication(args):
     names = ["mu", "omega", "alpha"]                  # parameter labels
     f2 = fit_lsn_ml(tv["r_stage2"])                   # two-step local MLE
     th2, se2 = f2["theta"], f2["se"].copy()           # estimates and standard errors
-    if np.all(np.isfinite(se2)):                      # two-step variance correction for mu (Proposition 5)
+    if np.all(np.isfinite(se2)):                      # two-step variance correction for mu (Proposition 7)
         se2[0] = np.sqrt(se2[0] ** 2 + tv["v_a"])
     n_tv, k_tv = T - P, 1 + tv["n_coef"]              # effective sample size and sieve dimension
     thbc, kap = th2.copy(), np.nan                    # default: no correction
     if np.all(np.isfinite(th2)):
         kap = np.sqrt(lsn.var(th2[1], th2[2]) * k_tv / n_tv) / lsn.ppf(0.01, th2[1], th2[2])[0]  # kappa_hat
-        if kap < 0.5:                                 # expansion of Proposition 6 only trusted for small kappa
+        if kap < 0.5:                                 # expansion of Proposition 8 only trusted for small kappa
             try:
                 thbc = th2 - second_order_bias(th2, k_tv, n_tv)  # bias-corrected estimator
             except Exception:                         # singular information (degenerate fit)
                 pass
     out["kappa_hat"] = kap                            # estimated contamination ratio
-    r_ar = b[0] + np.sqrt(n_ar / (n_ar - k_ar)) * e_ar  # variance-corrected AR residuals
-    fa = fit_lsn_ml(r_ar)                             # AR-LSN stage 2
+    # ---- Joint sieve ML (proposed) and AR-LSN by ML (its J = 0 member) ------------------
+    fj, ic_tab, fits = fit_sieve_ml(x, P, "haar")     # joint ML at J = 0, 1, ... and BIC selection
+    out["J_ml"] = fj["J"] if fj else np.nan           # selected resolution
+    out["it_ml"] = fj["iterations"] if fj else np.nan  # Fisher-scoring iterations at the selected J
+    if fj:
+        out["ise1_ml"], out["ise2_ml"] = np.mean((fj["phi"] - phi_true) ** 2, axis=1)  # ISE of the ML estimator
+    fa0 = fits.get(0)                                 # constant-coefficient AR(p)-LSN fitted by ML
+    fa = dict(theta=fa0["xi"] if fa0 else np.full(3, np.nan))  # AR-LSN innovation parameters
+    phi_ar_lsn = fa0["phi"][:, -1] if fa0 else b[1:]  # AR-LSN coefficients (constant)
     fo = fit_lsn_ml(par["mu"] + eps[P:])              # oracle ML from the true r_t = mu + eps_t (same n)
     for j, nm in enumerate(names):
         out[f"{nm}_hat"], out[f"{nm}_se"] = th2[j], se2[j]  # two-step estimate and s.e.
         out[f"{nm}_bc"] = thbc[j]                     # bias-corrected estimate
         out[f"{nm}_ar"] = fa["theta"][j]              # AR-LSN estimate
         out[f"{nm}_or"], out[f"{nm}_or_se"] = fo["theta"][j], fo["se"][j]  # oracle estimate and s.e.
+        out[f"{nm}_ml"] = fj["xi"][j] if fj else np.nan  # joint ML estimate
+        out[f"{nm}_ml_se"] = fj["se"][-3 + j] if fj else np.nan  # joint ML standard error
 
     # ---- One-step-ahead forecasts on t = T+1..N -----------------------------------------
     idx = np.arange(T, N)                             # 0-based indices of the evaluation points
@@ -135,7 +147,10 @@ def one_replication(args):
                          norm.logpdf(yv, m_tvn, s_tv), mean_or)
     out.update({f"{k}_TVAR-N": v for k, v in sc.items()})
     # LSN predictive laws: x_t = mu + phi'lags + eps, eps ~ LSN(0, omega, alpha)
-    for tag, th, phis, c0 in (("AR-LSN", fa["theta"], b[1:], None), ("TVAR-LSN", th2, phi_end, None)):
+    ml_xi = fj["xi"] if fj else np.full(3, np.nan)   # joint ML innovation parameters
+    ml_phi = fj["phi"][:, -1] if fj else phi_end      # joint ML coefficients at u = 1
+    for tag, th, phis, c0 in (("AR-LSN", fa["theta"], phi_ar_lsn, None), ("TVAR-LSN-2S", th2, phi_end, None),
+                              ("TVAR-LSN", ml_xi, ml_phi, None)):
         if not np.all(np.isfinite(th)):               # failed Stage 2: record missing scores
             out.update({f"{k}_{tag}": np.nan for k in ("rmse_rel", "cover", "iscore", "logs", "viol")})
             continue
@@ -164,8 +179,12 @@ def main():
                 for rep in range(a.reps):             # replications
                     tasks.append((scen, T, pname, rep, int(ss.spawn(1)[0].generate_state(1)[0])))
     t0 = time.time()                                  # start clock
+    rows = []                                         # results in completion order
     with Pool(a.workers) as pool:                     # process pool
-        rows = pool.map(one_replication, tasks, chunksize=4)  # run everything
+        for i, row in enumerate(pool.imap_unordered(one_replication, tasks, chunksize=2), 1):
+            rows.append(row)                          # collect
+            if i % 100 == 0:                          # progress report every 100 replications
+                print(f"{i}/{len(tasks)} done, {time.time() - t0:.0f}s", flush=True)
     df = pd.DataFrame(rows)                           # assemble
     df.to_csv(a.out, index=False)                     # save raw results
     print(f"{len(df)} replications in {time.time() - t0:.0f}s -> {a.out}")  # report
