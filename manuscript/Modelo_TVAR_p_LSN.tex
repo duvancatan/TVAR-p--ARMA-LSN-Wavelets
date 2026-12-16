@@ -45,9 +45,9 @@
 \textsuperscript{1} \quad Instituto de Matem\'aticas, Universidad de Antioquia, Medell\'in, Colombia; e-mail@udea.edu.co (D.H.C.S.); e-mail@udea.edu.co (R.A.M.V.)}
 \corres{Correspondence: e-mail@udea.edu.co}
 
-\abstract{We introduce the TVAR($p$)-LSN model, an autoregression of order $p$ whose coefficients are Lipschitz functions of rescaled time and whose innovations follow a logarithmic skew-normal (LSN) law: a positive, right-skewed distribution with finite moments of every real order, no moment generating function and a moment-indeterminate law. The process is locally stationary in the sense of Dahlhaus. We estimate the model entirely by maximum likelihood. The coefficient functions are expanded in a wavelet basis, and the wavelet coefficients and the three LSN parameters (location, scale and shape) are estimated jointly by maximising the exact conditional likelihood with Fisher scoring. The resolution of the wavelet sieve is chosen by the Bayesian information criterion, so the constant-coefficient AR($p$)-LSN model is the coarsest member of the family. We prove that the likelihood is unbounded at the threshold, but that for a fixed resolution a consistent and asymptotically normal interior local maximiser exists. We also prove that the Fisher information is non-singular for every shape value, that the BIC selects the true resolution with probability tending to one, and that the maximum likelihood estimator of every wavelet coefficient has an asymptotic variance smaller than that of least squares by the factor $\sigma^2i_{\mu\mu}>1$, which equals $2.8$ to $17$ for the laws considered. We also show that the LSN cumulants violate the Cram\'er-type condition used in the theory of nonlinear wavelet estimators. A Monte Carlo study with four coefficient scenarios, three innovation laws and four sample sizes compares the joint estimator with a two-step estimator (wavelet least squares with thresholding, followed by maximum likelihood on the residuals), with the classical AR($p$) model under Gaussian and LSN innovations and with a Gaussian time-varying AR($p$) model, in terms of estimation accuracy and one-step-ahead interval forecasts.}
+\abstract{We introduce the TVAR($p$)-LSN model, an autoregression of order $p$ whose coefficients are smooth functions of rescaled time and whose innovations follow a logarithmic skew-normal (LSN) law, a positive, right-skewed and heavy-tailed distribution whose moment generating function does not exist. The process is locally stationary in the sense of Dahlhaus. The coefficient functions are expanded in a wavelet basis, and the wavelet coefficients and the location, scale and shape parameters of the LSN law are estimated jointly by maximum likelihood, with Fisher scoring on the exact conditional likelihood. The resolution of the wavelet expansion is chosen by the Bayesian information criterion, so the constant-coefficient AR($p$)-LSN model is the coarsest member of the family. Although the likelihood is unbounded at the threshold, we show that for a fixed resolution there is a consistent and asymptotically normal local maximiser, that the wavelet coefficients are estimated more efficiently than by least squares, and that the criterion selects the true resolution with probability tending to one. A Monte Carlo study with constant, smooth and abrupt coefficient functions, three LSN laws and the Haar and Daubechies D8 wavelets shows that the coefficient functions and the scale of the innovation law are recovered accurately, whereas the classical AR($p$) model is inconsistent when the coefficients vary; the location and shape are weakly identified in moderate samples, and a law with its mass close to the threshold remains difficult.}
 
-\keyword{time-varying autoregression; locally stationary processes; wavelets; nonlinear thresholding; logarithmic skew-normal distribution; moment indeterminacy; threshold parameter; maximum likelihood}
+\keyword{time-varying autoregression; locally stationary processes; wavelets; logarithmic skew-normal distribution; maximum likelihood; sieve estimation; threshold parameter}
 
 \begin{document}
 
@@ -55,66 +55,36 @@
 \section{Introduction}\label{sec:intro}
 %% =====================================================================================
 
-Autoregressive models are the workhorse of linear time-series analysis, but two of their classical assumptions are frequently at odds with economic, financial and environmental data: the coefficients are taken to be constant over time and the innovations are taken to be Gaussian. Both assumptions have been relaxed separately in large literatures, and this paper relaxes them simultaneously.
+Autoregressive models are the workhorse of linear time-series analysis, but two of their classical assumptions are often at odds with economic, financial and environmental data: the coefficients are constant over time and the innovations are Gaussian. Both assumptions have been relaxed separately, and this paper relaxes them simultaneously.
 
-The first assumption is relaxed by the theory of locally stationary processes. Following the evolutionary spectra of Priestley~\cite{Priestley1965}, Dahlhaus~\cite{Dahlhaus1996a,Dahlhaus1997} introduced an asymptotic framework in which the parameters are functions of rescaled time $u=t/T\in[0,1]$, so that increasing the sample size $T$ adds information of the same local kind. Time-varying autoregressions (TVAR) are the leading example: Dahlhaus~\cite[Theorem~2.3]{Dahlhaus1996a} shows that they are locally stationary when the coefficient functions are continuous and the autoregressive polynomial has no roots in a uniform neighbourhood of the unit disc, and Dahlhaus~\cite{Dahlhaus1997} develops minimum-distance (Whittle-type) estimation for them. Because the coefficient functions may have inhomogeneous smoothness, Dahlhaus, Neumann and von Sachs~\cite{DNvS1999} proposed expanding them in an orthonormal wavelet basis, obtaining empirical wavelet coefficients by least squares and applying nonlinear thresholding; their estimator attains the minimax $L_2$ rate up to a logarithmic factor simultaneously over a scale of Besov classes. Sato, Morettin, Arantes and Amaro~\cite{Sato2007} extended the wavelet approach to time-varying vector autoregressions with generalized least squares and derived asymptotic normality of the wavelet coefficients for a fixed resolution, and Cata\~no, Rodr\'iguez-Caballero, Pe\~na and Chiann~\cite{Catano2021} used wavelet expansions estimated by iterative generalized least squares to recover time-varying loadings in high-dimensional factor models.
+Constant coefficients are relaxed by the theory of locally stationary processes. Building on the evolutionary spectra of Priestley~\cite{Priestley1965}, Dahlhaus~\cite{Dahlhaus1996a,Dahlhaus1997} let the parameters depend on rescaled time $u=t/T\in[0,1]$, so that a larger sample adds information of the same local kind. Time-varying autoregressions (TVAR) are the leading example: they are locally stationary when the coefficient functions are smooth and the autoregressive polynomial has no roots near the unit disc~\cite[Theorem~2.3]{Dahlhaus1996a}. Since the coefficient functions may have inhomogeneous smoothness, Dahlhaus, Neumann and von Sachs~\cite{DNvS1999} expanded them in a wavelet basis and estimated the wavelet coefficients by least squares followed by nonlinear thresholding. Sato et al.~\cite{Sato2007} extended this approach to vector autoregressions, and Cata\~no et al.~\cite{Catano2021} used wavelet expansions estimated by iterative generalised least squares for the time-varying loadings of factor models. In all these works the wavelet coefficients are estimated by (generalised) least squares, and the innovation law plays no role.
 
-The second assumption is relaxed by replacing the Gaussian noise of a linear autoregression by a non-Gaussian law. Bondon~\cite{Bondon2009} studied autoregressions with epsilon-skew-normal innovations and Sharafi and Nematollahi~\cite{Sharafi2016} studied the AR(1) model with skew-normal (SN) innovations~\cite{Azzalini1985}, deriving method-of-moments, conditional least-squares and conditional maximum likelihood estimators and their limit laws. A related line of work specifies the conditional distribution of the observations directly: generalized ARMA models for the exponential family~\cite{Benjamin2003}, and quantile-parameterised models for positive or bounded data such as the Burr XII ARMA~\cite{Araujo2023} and the unit-Weibull ARMA~\cite{Pumi2024} models, all estimated by (partial) conditional maximum likelihood.
+Gaussian innovations are relaxed by autoregressions with skewed innovations, such as the epsilon-skew-normal~\cite{Bondon2009} and skew-normal~\cite{Sharafi2016,Azzalini1985} AR models, and by models that specify the conditional law of positive or bounded data directly, such as GARMA~\cite{Benjamin2003}, Burr XII ARMA~\cite{Araujo2023} and unit-Weibull ARMA~\cite{Pumi2024} models. Many positive series (prices, volumes, durations, concentrations, loads) are right-skewed and heavy-tailed, and their dynamics change over time. For such data we use the logarithmic skew-normal (LSN) law, the law of a positive variable whose logarithm is skew-normal~\cite{ChaiBailey2008}. It contains the log-normal law and has finite moments of every order, but no moment generating function, and it is not determined by its moments~\cite{LinStoyanov2009}. Moment matching therefore cannot identify the LSN law, and likelihood methods are the natural tool.
 
-Many series of interest (prices, volumes, durations, concentrations, loads) are positive, right-skewed and heavy-tailed, and their dynamics change smoothly over time. For such data we propose the logarithmic skew-normal (LSN) law as the innovation distribution of a TVAR. A positive random variable is LSN when its logarithm is skew-normal; the class contains the log-normal law, was used by Chai and Bailey~\cite{ChaiBailey2008} for continuous positive data and was studied by Lin and Stoyanov~\cite{LinStoyanov2009}, who proved that LSN laws have heavy tails and no moment generating function although all their positive moments are finite, and that they are not determined by their moments.
+We propose the TVAR($p$)-LSN model, an autoregression with Lipschitz coefficient functions and LSN innovations, and show that it is locally stationary. We estimate the model entirely by maximum likelihood. The coefficient functions are restricted to a wavelet sieve, and the wavelet coefficients are estimated jointly with the location, scale and shape of the LSN law by Fisher scoring on the exact conditional likelihood. The resolution is selected by the Bayesian information criterion (BIC), so the classical AR($p$)-LSN model is the coarsest member of the family. Unlike the least-squares approach of~\cite{DNvS1999,Sato2007,Catano2021}, the joint likelihood exploits the shape of the innovation law to estimate the coefficient functions. As a result, every wavelet coefficient is estimated more efficiently than by least squares, by a factor between $1.2$ and $17$ for the laws considered here. The likelihood is unbounded at the threshold, as for the three-parameter log-normal law~\cite{Hill1963}. Nevertheless, we show that for a fixed resolution a consistent and asymptotically normal local maximiser exists, and that the BIC selects the true resolution with probability tending to one. A Monte Carlo study with explicit coefficient functions, three LSN laws and the Haar and Daubechies D8 wavelets, in the spirit of~\cite{Catano2021}, illustrates the finite-sample behaviour of the estimators. The Python code that reproduces all results is publicly available.
 
-\paragraph{Contributions.} The paper makes the following contributions.
-\begin{enumerate}
-\item We define the TVAR($p$)-LSN model and establish its local stationarity, its local moments and a positivity property (Section~\ref{sec:model}). We collect properties of the LSN law needed later, including closed forms for moments of every real order, the reciprocal property $1/\varepsilon\sim\LSN(0,\omega,-\alpha)$, and a lemma showing that the LSN cumulants violate the Cram\'er-type bound (Assumption~2 of~\cite{DNvS1999}) on which the theory of nonlinear wavelet estimators of TVAR processes rests (Lemma~\ref{lem:cumulants}).
-\item We propose to estimate the model \emph{entirely by maximum likelihood} (Section~\ref{sec:estimation}). The coefficient functions are restricted to a wavelet sieve, and the wavelet coefficients and $\bm\xi=(\mu,\omega,\alpha)$ are estimated jointly by Fisher scoring on the exact conditional LSN likelihood. The resolution is chosen by BIC, so the constant-coefficient AR($p$)-LSN model is the coarsest member of the family.
-\item We establish the likelihood theory. The likelihood is unbounded at the threshold (Proposition~\ref{prop:unbounded}). For a fixed resolution, a unique interior local maximiser exists, is consistent and is asymptotically normal (Theorems~\ref{thm:oracle} and~\ref{thm:joint}). The Fisher information is non-singular at every $\alpha$, including the log-normal case $\alpha=0$, in contrast with the free-location skew-normal model (Proposition~\ref{prop:fisher}). The BIC selects the true resolution with probability tending to one (Proposition~\ref{prop:bic}). Finally, the maximum likelihood estimator of every wavelet coefficient is more efficient than least squares by the factor $\sigma^2i_{\mu\mu}>1$ (Proposition~\ref{prop:efficiency}).
-\item As a benchmark, we adapt the two-step approach of~\cite{DNvS1999,Sato2007,Catano2021}: wavelet least squares with individual thresholds, followed by maximum likelihood for $\bm\xi$ from the residuals. We derive its first-order variance (Proposition~\ref{prop:twostep}) and its second-order bias, together with a bias correction (Proposition~\ref{prop:bias}). This explains why the two-step estimator of the innovation law fails for heavy tails, a failure that the joint estimator avoids.
-\item An extensive Monte Carlo study (Section~\ref{sec:mc}) compares the joint estimator with the two-step estimator and with three classical benchmarks: the AR($p$) model with Gaussian innovations, the AR($p$)-LSN model and the Gaussian TVAR($p$) model. The comparison covers estimation of the coefficient functions and the innovation law, and one-step-ahead point and interval forecasts. All results are reproduced by the open-source Python code in the repository given in the Data Availability Statement.
-\end{enumerate}
-
-The rest of the paper is organised as follows. Section~\ref{sec:model} specifies the model and establishes its probabilistic properties and the properties of the likelihood of the innovation law. Section~\ref{sec:estimation} presents the joint sieve maximum likelihood estimator, its asymptotic properties and the two-step benchmark. Section~\ref{sec:mc} reports the Monte Carlo simulation study and the comparison with classical autoregressions, and Section~\ref{sec:conclusions} discusses the results and concludes. Proofs are collected in Appendix~\ref{app:proofs} and additional simulation tables in Appendix~\ref{app:tables}.
+Section~\ref{sec:model} presents the model and its properties, Section~\ref{sec:estimation} the estimation method and its asymptotic theory, Section~\ref{sec:mc} the simulation study and Section~\ref{sec:conclusions} the conclusions. Proofs are given in Appendix~\ref{app:proofs}.
 
 %% =====================================================================================
-\section{Model Specification and Theoretical Properties}\label{sec:model}
+\section{The TVAR(\texorpdfstring{$p$}{p})-LSN Model}\label{sec:model}
 %% =====================================================================================
 
 \subsection{The logarithmic skew-normal distribution}\label{subsec:lsn}
 
-Let $\phi$ and $\Phi$ denote the standard normal density and distribution function. A random variable $Z$ has the skew-normal law $\SN(0,1,\alpha)$, $\alpha\in\R$, if its density is $2\phi(z)\Phi(\alpha z)$~\cite{Azzalini1985}, and $\SN(\xi,\omega,\alpha)$ denotes the law of $\xi+\omega Z$.
+Let $\phi$ and $\Phi$ denote the standard normal density and distribution function. A random variable $Z$ has the skew-normal law $\SN(0,1,\alpha)$, $\alpha\in\R$, if its density is $2\phi(z)\Phi(\alpha z)$~\cite{Azzalini1985}.
 
 \begin{Definition}\label{def:lsn}
-A positive random variable $\varepsilon$ has the logarithmic skew-normal law $\LSN(0,\omega,\alpha)$, with scale $\omega>0$ and shape $\alpha\in\R$, if $\log\varepsilon\sim\SN(0,\omega,\alpha)$. Its density is
+A positive random variable $\varepsilon$ has the logarithmic skew-normal law $\LSN(0,\omega,\alpha)$, with scale $\omega>0$ and shape $\alpha\in\R$, if $\log\varepsilon/\omega\sim\SN(0,1,\alpha)$. Its density is
 \begin{equation}\label{eq:lsn-density}
-g(e;\omega,\alpha)=\frac{2}{\omega e}\,\phi\!\left(\frac{\log e}{\omega}\right)\Phi\!\left(\alpha\frac{\log e}{\omega}\right),\qquad e>0,
+g(e;\omega,\alpha)=\frac{2}{\omega e}\,\phi\!\left(\frac{\log e}{\omega}\right)\Phi\!\left(\alpha\frac{\log e}{\omega}\right),\qquad e>0 .
 \end{equation}
-and its distribution function is $G(e;\omega,\alpha)=\Phi(z)-2\,\mathcal{T}(z,\alpha)$ with $z=\log(e)/\omega$, where $\mathcal{T}(h,a)$ is Owen's function.
 \end{Definition}
 
-For $\omega=1$ this is the class studied by Lin and Stoyanov~\cite{LinStoyanov2009}; for $\alpha=0$ it is the log-normal law $\mathrm{LN}(0,\omega^2)$. Throughout, $\delta=\alpha/\sqrt{1+\alpha^2}\in(-1,1)$.
-
-\begin{Proposition}[Basic properties]\label{prop:lsn}
-Let $\varepsilon\sim\LSN(0,\omega,\alpha)$.
-\begin{enumerate}
-\item[(i)] (Stochastic representation.) $\varepsilon\overset{d}{=}\exp\{\omega\delta|U_0|+\omega\sqrt{1-\delta^2}\,U_1\}$ with $U_0,U_1$ independent $N(0,1)$.
-\item[(ii)] (Moments of every real order.) For every $k\in\R$,
+For $\alpha=0$ this is the log-normal law, and for $\omega=1$ it is the class studied by Lin and Stoyanov~\cite{LinStoyanov2009}. With $\delta=\alpha/\sqrt{1+\alpha^2}$, the moment generating function of the skew-normal law~\cite{Azzalini1985} gives the moments of every real order,
 \begin{equation}\label{eq:moments}
-m_k:=\E[\varepsilon^k]=2\exp\!\left(\tfrac{1}{2}k^2\omega^2\right)\Phi(\delta k\omega)<\infty .
+m_k:=\E[\varepsilon^k]=2\exp\!\left(\tfrac{1}{2}k^2\omega^2\right)\Phi(\delta k\omega),\qquad k\in\R ,
 \end{equation}
-In particular $\E\varepsilon=2e^{\omega^2/2}\Phi(\delta\omega)$ and $\Var\varepsilon=2e^{2\omega^2}\Phi(2\delta\omega)-4e^{\omega^2}\Phi(\delta\omega)^2$.
-\item[(iii)] (Reciprocal.) $1/\varepsilon\sim\LSN(0,\omega,-\alpha)$; hence all negative moments are finite.
-\item[(iv)] (Heavy tail.) $\E[e^{s\varepsilon}]=\infty$ for every $s>0$, and the law of $\varepsilon$ is not determined by its moments.
-\end{enumerate}
-\end{Proposition}
-
-Part (i) follows from Henze's representation of the SN law~\cite{Henze1986} and is the basis of our random number generator; (ii) is the moment generating function of the SN law evaluated at $k\omega$ (cf.~\cite[Proposition~3]{LinStoyanov2009}); (iii) holds because $-\log\varepsilon\sim\SN(0,\omega,-\alpha)$; and (iv) extends Proposition~1 and Theorem~1 of~\cite{LinStoyanov2009}, stated there for $\omega=1$, to every $\omega>0$: the heavy tail follows from $\varepsilon=Y^{\omega}$ with $Y\sim\LSN(0,1,\alpha)$, and moment indeterminacy follows from the Krein criterion~\cite{Stoyanov2000}, whose integral remains finite for every $\omega$ (Appendix~\ref{app:proofs}).
-
-Property (iii) will be essential: the score of the location parameter involves $1/\varepsilon$ (Section~\ref{subsec:lik}) and the Fisher information involves $\E[\varepsilon^{-2}]$. Property (iv) has two consequences. First, moment-based estimators, such as those of~\cite{Sharafi2016} for the SN case, can be consistent within the LSN family but moment matching cannot discriminate the LSN law from the members of its Stieltjes class; likelihood methods are therefore the natural tool. Second, the cumulants grow faster than allowed by the Cram\'er-type condition used for the large-deviation analysis of thresholded wavelet coefficients:
-
-\begin{Lemma}\label{lem:cumulants}
-Let $\varepsilon\sim\LSN(0,\omega,\alpha)$ and let $\kappa_n$ be its $n$-th cumulant. There are no constants $C>0$ and $\gamma\ge0$ such that $|\kappa_n|\le C^n(n!)^{1+\gamma}$ for all $n\ge1$. The same holds for the standardised innovation $(\varepsilon-m_1)/\sqrt{\Var\varepsilon}$.
-\end{Lemma}
-
-The bound in Lemma~\ref{lem:cumulants} is Assumption~2 of Dahlhaus, Neumann and von Sachs~\cite{DNvS1999}; it holds for the Gaussian, gamma and inverse-Gaussian laws but fails for every LSN law, including the log-normal. Consequently the near-minimax rate of~\cite[Theorem~2.2]{DNvS1999} for the \emph{nonlinear} estimator cannot be invoked directly for TVAR($p$)-LSN processes; see Remark~\ref{rem:rates}.
+so $m_1=\E\varepsilon=2e^{\omega^2/2}\Phi(\delta\omega)$ and $\sigma^2=\Var\varepsilon=m_2-m_1^2$. Negative moments are finite as well, since $1/\varepsilon\sim\LSN(0,\omega,-\alpha)$; this matters because the score of the location parameter involves $1/\varepsilon$ (Section~\ref{subsec:lik}). On the other hand, $\E[e^{s\varepsilon}]=\infty$ for every $s>0$, and the LSN law is not determined by its moments~\cite{LinStoyanov2009}. Random numbers are generated from Henze's representation $\log\varepsilon/\omega\overset{d}{=}\delta|U_0|+\sqrt{1-\delta^2}\,U_1$, with $U_0,U_1$ independent $N(0,1)$~\cite{Henze1986}.
 
 \subsection{Model specification and assumptions}\label{subsec:model}
 
@@ -126,358 +96,205 @@ x_{t,T}=\mu+\sum_{i=1}^{p}\phi_i\!\left(\frac{t}{T}\right)x_{t-i,T}+\varepsilon_
 where $\mu\in\R$ is a location (threshold) parameter and $\phi_1,\dots,\phi_p:[0,1]\to\R$ are the coefficient functions, extended by $\phi_i(u)=\phi_i(0)$ for $u<0$. The initial values $x_{0,T},\dots,x_{1-p,T}$ are drawn from the stationary AR($p$) law with coefficients $\phi_i(0)$, as in~\cite{DNvS1999}.
 \end{Definition}
 
-\begin{Remark}[Notation]
-In our preliminary notes the innovation was denoted $\omega_t$; we write $\varepsilon_t$ to avoid a clash with the scale parameter $\omega$. The rescaled-time indexing $\phi_i(t/T)$ is what makes the asymptotic analysis meaningful: a function $\phi_i(t)$ of calendar time would not accumulate information as $T\to\infty$~\cite{Dahlhaus1997}.
-\end{Remark}
+The coefficients are indexed by rescaled time $t/T$: a function of calendar time $t$ would not accumulate information as $T\to\infty$~\cite{Dahlhaus1997}. We use the following assumptions.
 
 \begin{Assumption}\label{ass:main}
 \begin{enumerate}
 \item[(A1)] (Smoothness.) Each $\phi_i$ is Lipschitz continuous on $[0,1]$: $|\phi_i(u)-\phi_i(v)|\le L|u-v|$.
-\item[(A2)] (Uniform local stationarity.) There is $r>0$ with $1-\sum_{i=1}^p\phi_i(u)z^i\neq0$ for all $|z|\le1+r$ and all $u\in[0,1]$.
+\item[(A2)] (Uniform local stationarity.) There is $r>0$ such that $1-\sum_{i=1}^p\phi_i(u)z^i\neq0$ for all $|z|\le1+r$ and all $u\in[0,1]$.
 \item[(A3)] (Parameter space.) $(\mu,\omega,\alpha)$ lies in the interior of a compact subset of $\R\times(0,\infty)\times\R$.
-\item[(A4)] (Wavelets.) $\{\varphi_{lk}\}_{k}\cup\{\psi_{jk}\}_{j\ge l,k}$ is an orthonormal wavelet basis of $L_2[0,1]$ (boundary-corrected~\cite{CDV1993} or periodised) generated by compactly supported functions of regularity $\varrho\ge1$.
+\item[(A4)] (Wavelets.) $\{\varphi_{lk}\}_{k}\cup\{\psi_{jk}\}_{j\ge l,k}$ is an orthonormal wavelet basis of $L_2[0,1]$, periodised or boundary-corrected~\cite{CDV1993}, generated by compactly supported functions.
 \end{enumerate}
 \end{Assumption}
 
-(A1) and (A2) are the conditions of~\cite[Theorem~2.3]{Dahlhaus1996a} (continuity) strengthened to Lipschitz continuity, as in~\cite{Dahlhaus1997}; (A2) is Assumption~3 of~\cite{DNvS1999}. Since $\E\varepsilon_t=m_1\neq0$, it is convenient to write $\eta_t=\varepsilon_t-m_1$, $\sigma^2=\Var\varepsilon_t$ and
+Assumption (A1) strengthens the continuity required in~\cite[Theorem~2.3]{Dahlhaus1996a} to Lipschitz continuity, as in~\cite{Dahlhaus1997}. Assumption (A2) is Assumption~3 of~\cite{DNvS1999}: at every rescaled time the frozen AR($p$) process is causal, uniformly in $u$. Assumption (A3) is standard for maximum likelihood, and (A4) guarantees the wavelet expansion of the coefficient functions used in Section~\ref{sec:estimation}; the Haar and Daubechies D8 bases used in Section~\ref{sec:mc} satisfy it. Since $\E\varepsilon_t=m_1\neq0$, it is convenient to write $\eta_t=\varepsilon_t-m_1$ and $c=\mu+m_1$, so that
 \begin{equation}\label{eq:c}
-c:=\mu+m_1(\omega,\alpha),\qquad x_{t,T}=c+\sum_{i=1}^p\phi_i(t/T)x_{t-i,T}+\eta_t .
+x_{t,T}=c+\sum_{i=1}^p\phi_i(t/T)x_{t-i,T}+\eta_t,\qquad \E\eta_t=0,\quad \Var\eta_t=\sigma^2 .
 \end{equation}
-
-\subsection{Probabilistic properties}\label{subsec:prob}
 
 \begin{Theorem}[Local stationarity]\label{thm:ls}
 Under (A1)--(A2):
 \begin{enumerate}
-\item[(i)] (\ref{eq:model}) has a unique causal solution $x_{t,T}=\bar c_{t,T}+\sum_{j\ge0}a_{t,T}(j)\eta_{t-j}$ with $\sup_{t,T}|a_{t,T}(j)|\le K\rho^j$ for some $K<\infty$, $\rho\in(0,1)$;
-\item[(ii)] for each $u\in[0,1]$ the stationary AR($p$) process $\tilde x_t(u)=c+\sum_i\phi_i(u)\tilde x_{t-i}(u)+\eta_t$ satisfies $\E|x_{t,T}-\tilde x_t(u)|\le K\left(|t/T-u|+T^{-1}\right)$, so $\{x_{t,T}\}$ is locally stationary in the sense of~\cite{Dahlhaus1997};
-\item[(iii)] the local mean, local autocovariance and time-varying spectral density are
+\item[(i)] (\ref{eq:model}) has a unique causal solution $x_{t,T}=\bar c_{t,T}+\sum_{j\ge0}a_{t,T}(j)\eta_{t-j}$ with $\sup_{t,T}|a_{t,T}(j)|\le K\rho^j$ for some $K<\infty$ and $\rho\in(0,1)$;
+\item[(ii)] for each $u\in[0,1]$, the stationary AR($p$) process $\tilde x_t(u)=c+\sum_i\phi_i(u)\tilde x_{t-i}(u)+\eta_t$ satisfies $\E|x_{t,T}-\tilde x_t(u)|\le K\left(|t/T-u|+T^{-1}\right)$, so $\{x_{t,T}\}$ is locally stationary in the sense of~\cite{Dahlhaus1997};
+\item[(iii)] the local mean and the time-varying spectral density are
 \begin{equation}\label{eq:local-moments}
-m(u)=\frac{\mu+m_1}{1-\sum_{j}\phi_j(u)},\qquad c(u,k)=\int_{-\pi}^{\pi}e^{\mathrm{i}k\lambda}f(u,\lambda)\,d\lambda,
+m(u)=\frac{\mu+m_1}{1-\sum_{j}\phi_j(u)},\qquad f(u,\lambda)=\frac{\sigma^2}{2\pi}\Big|1-\sum_{j=1}^p\phi_j(u)e^{-\mathrm{i}j\lambda}\Big|^{-2};
 \end{equation}
-with time-varying spectral density $f(u,\lambda)=\frac{\sigma^2}{2\pi}\big|1-\sum_{j=1}^p\phi_j(u)e^{-\mathrm{i}j\lambda}\big|^{-2}$;
 \item[(iv)] $\sup_{t,T}\E|x_{t,T}|^q<\infty$ for every $q>0$;
-\item[(v)] (Positivity.) If $\mu\ge0$, $\phi_i(u)\ge0$ for all $i,u$ and the initial values are positive, then $x_{t,T}>0$ almost surely.
+\item[(v)] (positivity) if $\mu\ge0$, $\phi_i(u)\ge0$ for all $i$ and $u$, and the initial values are positive, then $x_{t,T}>0$ almost surely.
 \end{enumerate}
 \end{Theorem}
 
-\begin{Remark}
-Part (v) makes the model a natural alternative to GARMA, BXII-ARMA and UW-ARMA models~\cite{Benjamin2003,Araujo2023,Pumi2024} for positive data with additive dynamics. Positivity of the data is not required by the estimation theory, which only needs $x_{t,T}-\sum_i\phi_i(t/T)x_{t-i,T}>\mu$.
-\end{Remark}
-
-\subsection{The likelihood of the innovation law}\label{subsec:lik}
-
-This subsection collects the properties of the likelihood of $(\mu,\omega,\alpha)$ when the coefficient functions are known; the estimation procedure of Section~\ref{sec:estimation} builds on them. Write $\bm\xi=(\mu,\omega,\alpha)'$ and $r_t=x_{t,T}-\sum_i\phi_i(t/T)x_{t-i,T}=\mu+\varepsilon_t$. Conditionally on the first $p$ observations, the log-likelihood of $\bm\xi$ given the coefficient functions is
-\begin{equation}\label{eq:loglik}
-\ell_n(\bm\xi)=\sum_{t=p+1}^T\Big[\log2-\log\omega-\log y_t+\log\phi(z_t)+\log\Phi(\alpha z_t)\Big],\quad y_t=r_t-\mu>0,\; z_t=\frac{\log y_t}{\omega},
-\end{equation}
-and $\ell_n(\bm\xi)=-\infty$ if $\mu\ge r_{(1)}=\min_t r_t$. With $W(x)=\phi(x)/\Phi(x)$, the score contributions are
-\begin{equation}\label{eq:score}
-s_{\mu,t}=\frac{1}{y_t}\Big[1+\frac{z_t-\alpha W(\alpha z_t)}{\omega}\Big],\qquad
-s_{\omega,t}=\frac{z_t^2-1-\alpha z_tW(\alpha z_t)}{\omega},\qquad
-s_{\alpha,t}=z_tW(\alpha z_t).
-\end{equation}
-The score of $\alpha$ is the same as in the SN model~\cite{Azzalini1985,Sharafi2016}. The score of $\mu$ carries the factor $1/y_t=1/\varepsilon_t$, whose moments exist by Proposition~\ref{prop:lsn}(iii).
-
-\subsubsection{Unboundedness of the likelihood}
-
-\begin{Proposition}\label{prop:unbounded}
-Let $r_{p+1},\dots,r_T$ be distinct, with $n=T-p\ge2$. Then, with $\Xi_n=\{(\mu,\omega,\alpha):\mu<r_{(1)},\,\omega>0,\,\alpha\in\R\}$, $\sup_{\Xi_n}\ell_n=+\infty$.
-\end{Proposition}
-
-The result is the LSN analogue of Hill's~\cite{Hill1963} finding for the three-parameter log-normal law, and it holds even though the log-location of $\log\varepsilon$ is fixed at zero. The divergence is very slow: along the path used in the proof, $\ell_n$ exceeds its value at the truth only when $r_{(1)}-\mu$ is of order $\exp(-n\log n)$, far below floating-point resolution for realistic $n$ (Figure~\ref{fig:profile}a). We therefore define the estimator, as is standard for threshold parameters~\cite{Smith1985}, as the largest \emph{interior} local maximiser of (\ref{eq:loglik}).
-
-\subsubsection{Regularity of the interior local maximiser and Fisher information}
-
-The LSN density vanishes at the threshold faster than any power: $g(e)\,e^{-a}\to0$ as $e\downarrow0$ for every $a>0$. In the classification of Smith~\cite{Smith1985} for densities behaving like $c(x-\mu)^{a-1}$ near the endpoint, this places the model beyond the regular case $a>2$, and we expect a consistent and asymptotically normal local maximiser. Rather than verify Smith's conditions, which are stated for a power-type endpoint behaviour, we give a direct proof built on two facts: the innovations stay polynomially far from the threshold (Lemma~\ref{lem:separation}), and the Fisher information is finite and non-singular (Proposition~\ref{prop:fisher}).
-
-\begin{Lemma}[Separation from the threshold]\label{lem:separation}
-Let $\varepsilon_1,\dots,\varepsilon_n$ be i.i.d.\ $\LSN(0,\omega,\alpha)$. For every $c>0$, $\Pr\big(\min_{t\le n}\varepsilon_t\le n^{-c}\big)\le 2n\,\Phi\!\left(-\tfrac{c\log n}{\omega}\right)\le 2\exp\!\left(\log n-\tfrac{c^2(\log n)^2}{2\omega^2}\right)\to0 .$
-\end{Lemma}
-
-\begin{Proposition}\label{prop:fisher}
-Let $\varepsilon\sim\LSN(0,\omega,\alpha)$, $y=\varepsilon$, $z=\log y/\omega$, and let $\bm s=(s_\mu,s_\omega,s_\alpha)'$ be given by (\ref{eq:score}). Then $\E\bm s=\bm 0$, $\mathcal I(\bm\xi)=\E[\bm s\bm s']$ is finite, and $\mathcal I(\bm\xi)$ is positive definite for \emph{every} $\alpha\in\R$, including $\alpha=0$.
-\end{Proposition}
-
-\begin{Remark}
-In the SN model with free location the information matrix is singular at $\alpha=0$, because the scores of location and shape are collinear there~\cite{Azzalini1985,AzzaliniCapitanio2014}. In the LSN model the location of $\log\varepsilon$ is fixed at zero and the threshold $\mu$ acts on the original scale, which removes the collinearity. Hence no centred reparameterisation is needed and Wald inference on $\alpha$ near zero (a test of log-normality) is standard.
-\end{Remark}
-
-\begin{Theorem}[Oracle local MLE]\label{thm:oracle}
-Suppose the $r_t=\mu_0+\varepsilon_t$ are observed, with $\bm\xi_0$ satisfying (A3). With probability tending to one, $\ell_n$ has a unique local maximiser $\hat{\bm\xi}$ in the ball $B_n=\{\bm\xi:\|\bm\xi-\bm\xi_0\|\le n^{-1/4}\}$, $\ell_n$ is strictly concave on $B_n$, and
-$\sqrt n(\hat{\bm\xi}-\bm\xi_0)\dto N\big(\bm0,\mathcal I(\bm\xi_0)^{-1}\big)$.
-\end{Theorem}
-
-The proof (Appendix~\ref{app:proofs}) works on the event of Lemma~\ref{lem:separation} with $c=1/8$. On that event every $y_t=\varepsilon_t+\mu_0-\mu$ with $\bm\xi\in B_n$ is at least $\varepsilon_t/2$, so the log-likelihood is three times differentiable on $B_n$ and its derivatives are dominated by integrable functions of $\varepsilon_t$ (Proposition~\ref{prop:lsn}(ii)--(iii)). A Taylor expansion then shows that $\ell_n$ is smaller on the boundary of $B_n$ than at $\bm\xi_0$, which yields an interior maximiser, and the usual score expansion gives the limit law. Theorem~\ref{thm:oracle} is local by construction, in agreement with Proposition~\ref{prop:unbounded}: it describes the interior maximiser, not the global supremum.
+Part (v) makes the model an alternative to the GARMA, BXII-ARMA and UW-ARMA models~\cite{Benjamin2003,Araujo2023,Pumi2024} for positive data with additive dynamics. Positivity of the data is not required for estimation.
 
 %% =====================================================================================
-\section{Estimation Methodology}\label{sec:estimation}
+\section{Estimation by Wavelets and Maximum Likelihood}\label{sec:estimation}
 %% =====================================================================================
 
-The parameters of the TVAR($p$)-LSN model are the coefficient functions $\phi_1(\cdot),\dots,\phi_p(\cdot)$, which are infinite-dimensional, and the vector $\bm\xi=(\mu,\omega,\alpha)'$ of the innovation law. We estimate \emph{all} of them by maximum likelihood. The coefficient functions are expanded in a wavelet basis truncated at resolution $J$ (a sieve). The wavelet coefficients and $\bm\xi$ are then estimated jointly by maximising the exact conditional LSN likelihood, and $J$ is chosen by the Bayesian information criterion computed from the same likelihood (Sections~\ref{subsec:sieve}--\ref{subsec:numerics}, Algorithm~1). Least squares enters only to compute starting values. For comparison, Section~\ref{subsec:twostep} describes the two-step estimator in the tradition of~\cite{DNvS1999,Sato2007,Catano2021}: wavelet least squares with nonlinear thresholding, followed by maximum likelihood for $\bm\xi$ from the residuals. This estimator is the benchmark in Section~\ref{sec:mc}.
+The unknowns of the model are the coefficient functions $\phi_1,\dots,\phi_p$ and the vector $\bm\xi=(\mu,\omega,\alpha)'$ of the innovation law. We expand the coefficient functions in a wavelet basis truncated at resolution $J$, estimate the wavelet coefficients and $\bm\xi$ jointly by maximum likelihood, and choose $J$ by the BIC.
 
-\subsection{Wavelet sieve and joint likelihood}\label{subsec:sieve}\label{subsec:ls}
+\subsection{Wavelet sieve and conditional likelihood}\label{subsec:sieve}\label{subsec:lik}
 
 Under (A4), each $\phi_i\in L_2[0,1]$ admits the expansion
 \begin{equation}\label{eq:expansion}
-\phi_i(u)=\sum_{k\in I^0_l}a^{(i)}_{lk}\varphi_{lk}(u)+\sum_{j\ge l}\sum_{k\in I_j}b^{(i)}_{jk}\psi_{jk}(u),
+\phi_i(u)=\sum_{k}a^{(i)}_{lk}\varphi_{lk}(u)+\sum_{j\ge l}\sum_{k}b^{(i)}_{jk}\psi_{jk}(u),
 \end{equation}
-with $a^{(i)}_{lk}=\langle\phi_i,\varphi_{lk}\rangle$ and $b^{(i)}_{jk}=\langle\phi_i,\psi_{jk}\rangle$~\cite{DNvS1999,Catano2021}. Truncating at level $J$ approximates $\phi_i$ in the space $V_J$ of dimension $\Delta=2^J$. Let $\bm b(u)=(b_1(u),\dots,b_\Delta(u))'$ collect the $\Delta$ basis functions (scaling functions at level $l$ followed by wavelets of levels $l\le j<J$) and $\bm\theta_i\in\R^\Delta$ the corresponding coefficients, so that $\phi_i(u)\approx\bm b(u)'\bm\theta_i$. Writing $\bm d_{t}=(x_{t-1,T}\bm b(t/T)',\dots,x_{t-p,T}\bm b(t/T)')'$ and $\bm\theta=(\bm\theta_1',\dots,\bm\theta_p')'\in\R^{p\Delta}$, the model (\ref{eq:model}) restricted to the sieve is the nonlinear-in-distribution regression
+with $a^{(i)}_{lk}=\langle\phi_i,\varphi_{lk}\rangle$ and $b^{(i)}_{jk}=\langle\phi_i,\psi_{jk}\rangle$~\cite{DNvS1999,Catano2021}. Truncating the expansion at level $J$ approximates $\phi_i$ in the space $V_J$ of dimension $\Delta=2^J$. Let $\bm b(u)=(b_1(u),\dots,b_\Delta(u))'$ collect the $\Delta$ basis functions (scaling functions at the coarsest level $l=0$ followed by the wavelets of levels $0\le j<J$), and let $\bm\theta_i\in\R^\Delta$ be the corresponding coefficients, so that $\phi_i(u)\approx\bm b(u)'\bm\theta_i$. With $\bm d_{t}=(x_{t-1,T}\bm b(t/T)',\dots,x_{t-p,T}\bm b(t/T)')'$ and $\bm\theta=(\bm\theta_1',\dots,\bm\theta_p')'\in\R^{p\Delta}$, the model (\ref{eq:model}) restricted to $V_J$ becomes
 \begin{equation}\label{eq:sievemodel}
 x_{t,T}=\mu+\bm d_t'\bm\theta+\varepsilon_t,\qquad \varepsilon_t\sim\LSN(0,\omega,\alpha),\qquad t=p+1,\dots,T .
 \end{equation}
-With $\bm\psi=(\bm\theta',\mu,\omega,\alpha)'$, $y_t(\bm\psi)=x_{t,T}-\mu-\bm d_t'\bm\theta$ and $n=T-p$, the conditional log-likelihood is
+With $\bm\psi=(\bm\theta',\mu,\omega,\alpha)'$, $y_t(\bm\psi)=x_{t,T}-\mu-\bm d_t'\bm\theta$ and $n=T-p$, the log-likelihood conditional on the first $p$ observations is
 \begin{equation}\label{eq:jointlik}
 \ell_n(\bm\psi)=\sum_{t=p+1}^T\log g\big(y_t(\bm\psi);\omega,\alpha\big),\qquad \ell_n(\bm\psi)=-\infty\ \text{if}\ \min_ty_t(\bm\psi)\le0 .
 \end{equation}
-Since $\bm\theta$ enters (\ref{eq:jointlik}) exactly as $\mu$ does, through $y_t$, the score and the expected information follow from (\ref{eq:score}) and Proposition~\ref{prop:fisher}:
+Write $z_t=\log y_t/\omega$ and $W(x)=\phi(x)/\Phi(x)$. The derivatives of $\log g(y_t;\omega,\alpha)$ with respect to $(\mu,\omega,\alpha)$ are
+\begin{equation}\label{eq:score}
+s_{\mu,t}=\frac{1}{y_t}\Big[1+\frac{z_t-\alpha W(\alpha z_t)}{\omega}\Big],\qquad
+s_{\omega,t}=\frac{z_t^2-1-\alpha z_tW(\alpha z_t)}{\omega},\qquad
+s_{\alpha,t}=z_tW(\alpha z_t),
+\end{equation}
+and we denote by $\mathcal I(\bm\xi)=\E[\bm s_t\bm s_t']$, with $\bm s_t=(s_{\mu,t},s_{\omega,t},s_{\alpha,t})'$, the Fisher information of one LSN observation. Since $\bm\theta$ enters (\ref{eq:jointlik}) through $y_t$ exactly as $\mu$ does, the score and the expected information of the full parameter are
 \begin{equation}\label{eq:jointscore}
 \nabla\ell_n(\bm\psi)=\sum_tA_t\,\bm s_t,\qquad
 \mathcal I_n(\bm\psi)=\sum_tA_t\,\mathcal I(\bm\xi)\,A_t',\qquad
-A_t=\begin{pmatrix}\bm d_t&\bm0&\bm0\\1&0&0\\0&1&0\\0&0&1\end{pmatrix},
+A_t=\begin{pmatrix}\bm d_t&\bm0&\bm0\\1&0&0\\0&1&0\\0&0&1\end{pmatrix}.
 \end{equation}
-where $\bm s_t=(s_{\mu,t},s_{\omega,t},s_{\alpha,t})'$ is evaluated at $y_t(\bm\psi)$. In particular the $\bm\theta$-block of $\mathcal I_n$ is $i_{\mu\mu}\sum_t\bm d_t\bm d_t'$ with $i_{\mu\mu}=\mathcal I_{11}(\bm\xi)=\E[s_\mu^2]$, the Fisher information on location of one LSN observation.
+In particular, the $\bm\theta$-block of $\mathcal I_n$ is $i_{\mu\mu}\sum_t\bm d_t\bm d_t'$, where $i_{\mu\mu}=\E[s_{\mu,t}^2]$ is the Fisher information on location of one LSN observation.
 
-\subsection{Sieve maximum likelihood estimator}\label{subsec:sieveml}\label{subsec:stage2}
-
-For a fixed resolution $J$, the \emph{sieve maximum likelihood estimator} $\hat{\bm\psi}_J$ is the interior local maximiser of (\ref{eq:jointlik}) described in Theorem~\ref{thm:joint}. The coefficient functions are estimated by $\hat\phi_i(u)=\bm b(u)'\hat{\bm\theta}_i$.
-
-\begin{Theorem}[Joint sieve MLE, fixed resolution]\label{thm:joint}
-Let (A1)--(A4) hold, let $J$ be fixed, suppose $\phi_i\in V_J$ for all $i$, and let $\bm\psi_0$ be the true parameter. With probability tending to one, $\ell_n$ has a unique local maximiser $\hat{\bm\psi}_J$ in $B_n=\{\bm\psi:\|\bm\psi-\bm\psi_0\|\le n^{-1/4}\}$, $\ell_n$ is strictly concave on $B_n$, and
-\[
-\sqrt n(\hat{\bm\psi}_J-\bm\psi_0)\dto N\big(\bm0,\mathcal J^{-1}\big),\qquad
-\mathcal J=\begin{pmatrix}i_{\mu\mu}\Gamma_*&\bar{\bm d}_*\,\mathcal I_{1\cdot}\\ \mathcal I_{\cdot1}\bar{\bm d}_*'&\mathcal I(\bm\xi_0)\end{pmatrix},
-\]
-where $\Gamma_*=\int_0^1\E[\tilde{\bm d}(u)\tilde{\bm d}(u)']du$ and $\bar{\bm d}_*=\int_0^1\E[\tilde{\bm d}(u)]du$, with $\tilde{\bm d}(u)=(\tilde x_{t-1}(u)\bm b(u)',\dots,\tilde x_{t-p}(u)\bm b(u)')'$, are computed from the approximating stationary processes of Theorem~\ref{thm:ls}(ii). The matrix $n^{-1}\mathcal I_n(\hat{\bm\psi}_J)$ consistently estimates $\mathcal J$.
-\end{Theorem}
-
-The proof (Appendix~\ref{app:proofs}) extends that of Theorem~\ref{thm:oracle}. The new ingredient is that, on $B_n$, the perturbation $|\bm d_t'(\bm\theta-\bm\theta_0)|\le\|\bm d_t\|n^{-1/4}$ of every residual is uniformly negligible relative to $\min_t\varepsilon_t$. This holds because $\max_t\|\bm d_t\|=O_p(n^{1/8})$ by Theorem~\ref{thm:ls}(iv), while Lemma~\ref{lem:separation} keeps the innovations polynomially far from the threshold.
-
-\begin{Proposition}[Efficiency relative to least squares]\label{prop:efficiency}
-Under the conditions of Theorem~\ref{thm:joint} and Proposition~\ref{prop:linear}(i), the asymptotic covariance matrices of the ML and least-squares estimators of the wavelet coefficients satisfy
-\[
-\mathrm{Avar}\big(\sqrt n\,\tilde{\bm\theta}\big)=\sigma^2\,i_{\mu\mu}\;\mathrm{Avar}\big(\sqrt n\,\hat{\bm\theta}\big),\qquad \sigma^2\,i_{\mu\mu}>1 .
-\]
-\end{Proposition}
-
-The factor $\sigma^2i_{\mu\mu}$ is the ratio of the variance of the LSN law to the inverse of its Fisher information on location. It exceeds one by the Cram\'er--Rao inequality and equals one only for the Gaussian law. Every wavelet coefficient therefore gains the same factor. For the innovation sets of Section~\ref{sec:mc} the factor is $2.80$ (P1), $1.24$ (P2) and $16.97$ (P3), and it is $3.01$ for the log-normal law with $\omega=0.5$. The gain is largest for heavy right tails, which is exactly where least squares, and the two-step estimator built on it, are least reliable.
-
-\begin{Remark}[Why a sieve and not the full resolution]\label{rem:joint}
-Theorem~\ref{thm:joint} is local, in agreement with Proposition~\ref{prop:unbounded}: the likelihood (\ref{eq:jointlik}) is unbounded. With many free coefficients, as with the resolution $2^{J-1}\le\sqrt T<2^J$ of~\cite{DNvS1999}, which gives $p\Delta\approx2p\sqrt T$, the coefficients can push several residuals towards the threshold at once. In our experiments, unrestricted maximisation then drifts to degenerate solutions ($\hat\alpha\to\infty$). Choosing $J$ by an information criterion keeps the number of free coefficients small relative to $n$, which makes the local maximiser well determined. It also nests the constant-coefficient AR($p$)-LSN model ($J=0$, $\Delta=1$).
+\begin{Remark}[Unbounded likelihood]\label{rem:unbounded}
+As for the three-parameter log-normal law~\cite{Hill1963}, $\sup_{\bm\psi}\ell_n(\bm\psi)=+\infty$: letting the smallest residual $y=\min_ty_t\downarrow0$ with $\alpha=0$ and $\omega=-\log y$, the log-likelihood behaves like $-\log y-n\log(-\log y)\to\infty$. The divergence is extremely slow and occurs only at distances to the threshold far below floating-point resolution. As is standard for threshold parameters~\cite{Smith1985}, the estimator is therefore defined as an \emph{interior} local maximiser of (\ref{eq:jointlik}), whose existence and properties are given by Theorem~\ref{thm:joint}.
 \end{Remark}
 
-\paragraph{Choice of the resolution.} We select $J\in\{0,1,\dots,J_{\max}\}$, with $J_{\max}$ given by $2^{J_{\max}-1}\le\sqrt T<2^{J_{\max}}$, by
+\subsection{Asymptotic properties}\label{subsec:sieveml}
+
+For a fixed resolution $J$, the \emph{sieve maximum likelihood estimator} $\hat{\bm\psi}_J$ is the interior local maximiser of (\ref{eq:jointlik}), and the coefficient functions are estimated by $\hat\phi_i(u)=\bm b(u)'\hat{\bm\theta}_i$.
+
+\begin{Theorem}\label{thm:joint}
+Let (A1)--(A4) hold, let $J$ be fixed, suppose $\phi_i\in V_J$ for all $i$, and let $\bm\psi_0$ be the true parameter. Then:
+\begin{enumerate}
+\item[(i)] $\E\bm s_t=\bm0$, and $\mathcal I(\bm\xi)$ is finite and positive definite for every $\alpha\in\R$, including the log-normal case $\alpha=0$;
+\item[(ii)] with probability tending to one, $\ell_n$ has a unique local maximiser $\hat{\bm\psi}_J$ in $B_n=\{\bm\psi:\|\bm\psi-\bm\psi_0\|\le n^{-1/4}\}$, and $\ell_n$ is strictly concave on $B_n$;
+\item[(iii)] $\sqrt n(\hat{\bm\psi}_J-\bm\psi_0)\dto N\big(\bm0,\mathcal J^{-1}\big)$, with
+\[
+\mathcal J=\begin{pmatrix}i_{\mu\mu}\Gamma_*&\bar{\bm d}_*\,\mathcal I_{1\cdot}\\ \mathcal I_{\cdot1}\bar{\bm d}_*'&\mathcal I(\bm\xi_0)\end{pmatrix},\qquad
+\Gamma_*=\int_0^1\E[\tilde{\bm d}(u)\tilde{\bm d}(u)']du,\quad \bar{\bm d}_*=\int_0^1\E[\tilde{\bm d}(u)]du,
+\]
+where $\tilde{\bm d}(u)=(\tilde x_{t-1}(u)\bm b(u)',\dots,\tilde x_{t-p}(u)\bm b(u)')'$ is built from the stationary approximations of Theorem~\ref{thm:ls}(ii), and $\mathcal I_{1\cdot}$ is the first row of $\mathcal I(\bm\xi_0)$. Moreover, $n^{-1}\mathcal I_n(\hat{\bm\psi}_J)\pto\mathcal J$.
+\end{enumerate}
+\end{Theorem}
+
+Part (i) contrasts with the skew-normal model with free location, whose information matrix is singular at $\alpha=0$~\cite{Azzalini1985,AzzaliniCapitanio2014}; in the LSN model the location of $\log\varepsilon$ is fixed and $\mu$ acts on the original scale, which removes the collinearity. Hence Wald inference on $\alpha$, including a test of log-normality, is standard. Part (ii) is local, in agreement with Remark~\ref{rem:unbounded}. The key step of the proof is that LSN innovations stay polynomially far from the threshold, since $\Pr(\min_{t\le n}\varepsilon_t\le n^{-c})\le2n\Phi(-c\log n/\omega)\to0$ for every $c>0$, while the perturbation $\bm d_t'(\bm\theta-\bm\theta_0)$ of the residuals is uniformly smaller on $B_n$.
+
+\begin{Remark}[Efficiency relative to least squares]\label{rem:efficiency}
+The least-squares estimator $\tilde{\bm\theta}$ of the wavelet coefficients in the regression of $x_{t,T}$ on $(1,\bm d_t')'$, used in~\cite{DNvS1999,Sato2007,Catano2021}, satisfies $\sqrt n(\tilde{\bm\theta}-\bm\theta_0)\dto N\big(\bm0,\sigma^2(\Gamma_*-\bar{\bm d}_*\bar{\bm d}_*')^{-1}\big)$ by the martingale central limit theorem. By Theorem~\ref{thm:joint}(iii), the $\bm\theta$-block of $\mathcal J^{-1}$ equals $i_{\mu\mu}^{-1}(\Gamma_*-\bar{\bm d}_*\bar{\bm d}_*')^{-1}$, because $\mathcal I^{-1}\mathcal I_{\cdot1}$ is the first unit vector (Appendix~\ref{app:proofs}). Hence the asymptotic covariance of every linear combination of wavelet coefficients is smaller by the factor $\sigma^2i_{\mu\mu}$, which exceeds one by the Cram\'er--Rao inequality and equals one only for Gaussian innovations. For the laws of Section~\ref{sec:mc} the factor is $2.80$ ($\omega=0.5$, $\alpha=2$), $1.24$ ($\omega=0.5$, $\alpha=-2$) and $16.97$ ($\omega=1$, $\alpha=2$). The gain is largest for heavy right tails, where least squares is least reliable.
+\end{Remark}
+
+\paragraph{Choice of the resolution.} We select $J\in\{0,1,\dots,J_{\max}\}$, with $2^{J_{\max}-1}\le\sqrt T<2^{J_{\max}}$ as in~\cite{DNvS1999}, by
 \begin{equation}\label{eq:bic}
 \hat J=\arg\min_J\ \mathrm{BIC}(J),\qquad \mathrm{BIC}(J)=-2\,\ell_n(\hat{\bm\psi}_J)+(p2^J+3)\log n .
 \end{equation}
+The resolution $J=0$ corresponds to constant coefficients, i.e. the AR($p$)-LSN model.
 
-\begin{Proposition}[Consistency of the resolution choice]\label{prop:bic}
-Suppose $\phi_i\in V_{J_0}$ for all $i$, with $J_0$ the smallest such resolution and $J_0\le J_{\max}$ fixed. Under the conditions of Theorem~\ref{thm:joint}, the minimiser of (\ref{eq:bic}) over $\{0,\dots,J_{\max}\}$ satisfies $\Pr(\hat J=J_0)\to1$. In particular, if the coefficients are constant, the procedure selects the AR($p$)-LSN model with probability tending to one.
+\begin{Proposition}\label{prop:bic}
+Suppose $\phi_i\in V_{J_0}$ for all $i$, with $J_0\le J_{\max}$ the smallest such resolution. Under the conditions of Theorem~\ref{thm:joint}, $\Pr(\hat J=J_0)\to1$. In particular, if the coefficients are constant, the AR($p$)-LSN model is selected with probability tending to one.
 \end{Proposition}
 
-When the $\phi_i$ are Lipschitz but not in any $V_J$, the selected resolution grows with $T$ and $\hat\phi_i$ is a data-driven sieve estimator. Its rate is not studied here (Remark~\ref{rem:rates}).
+When the $\phi_i$ are Lipschitz but do not belong to any $V_J$, the selected resolution grows with $T$ and $\hat\phi_i$ is a data-driven sieve estimator.
 
 \begin{Remark}[Weak identification of $\mu$ and $\alpha$]\label{rem:ridge}
-Shifting the threshold changes the skewness of $\log(r_t-\mu)$, so in moderate samples the profile likelihood $\ell_p(\mu)=\max_{\omega,\alpha}\ell_n(\mu,\omega,\alpha)$ is nearly flat along a ridge on which a larger $\mu$ is compensated by a smaller $\alpha$ (Figure~\ref{fig:profile}b). The functional $c=\mu+m_1(\omega,\alpha)$, the scale $\omega$ and the innovation variance are well identified along the ridge, and we report them alongside $(\mu,\alpha)$. Penalised likelihood for $\alpha$~\cite{AzzaliniArellano2013} is a possible remedy, but it shrinks $\alpha$ towards zero, which is the direction of the ridge.
+Shifting the threshold changes the skewness of $\log(x_{t,T}-\mu-\bm d_t'\bm\theta)$. In moderate samples, the profile likelihood of $\mu$ is therefore nearly flat along a ridge on which a larger $\mu$ is compensated by a smaller $\alpha$. The intercept $c=\mu+m_1(\omega,\alpha)$, the scale $\omega$ and the innovation variance are well identified along the ridge, and we recommend reporting them together with $(\hat\mu,\hat\alpha)$.
 \end{Remark}
 
 \subsection{Computation}\label{subsec:numerics}
 
-\paragraph{Starting values.} For each $J$, the least-squares solution
-\begin{equation}\label{eq:ls}
-\tilde{\bm\vartheta}=(\tilde c,\tilde{\bm\theta}_1',\dots,\tilde{\bm\theta}_p')'=\Big(\sum_t\bm d^\circ_t\bm d^{\circ\prime}_t\Big)^{-1}\sum_t\bm d^\circ_t x_{t,T},\qquad \bm d^\circ_t=(1,\bm d_t')',
-\end{equation}
-is consistent for the intercept $c=\mu+m_1$ and for $\bm\theta$ under LSN innovations:
-
-\begin{Proposition}[Linear estimator]\label{prop:linear}
-Let (A1)--(A4) hold and $n=T-p$.
-\begin{enumerate}
-\item[(i)] (Fixed resolution.) If $J$ is fixed and $\phi_i\in V_J$ for all $i$, then
-\[
-\sqrt{n}\,(\tilde{\bm\vartheta}-\bm\vartheta)\dto N\big(\bm 0,\sigma^2\Gamma^{-1}\big),\qquad \Gamma=\int_0^1\E\big[\tilde{\bm d}^\circ(u)\tilde{\bm d}^\circ(u)'\big]du,
-\]
-where $\tilde{\bm d}^\circ(u)=(1,\tilde x_{t-1}(u)\bm b(u)',\dots,\tilde x_{t-p}(u)\bm b(u)')'$ is built from the approximating stationary process of Theorem~\ref{thm:ls}(ii), and $\hat\sigma^2(D'D)^{-1}$, with $\hat\sigma^2$ the residual variance, consistently estimates $\Var(\tilde{\bm\vartheta})$.
-\item[(ii)] (Growing resolution.) If $J=J_T\to\infty$ with $2^{2J}/T\to0$, the linear estimator $\tilde\phi_i(u)=\bm b(u)'\tilde{\bm\theta}_i$ satisfies
-\[
-\|\tilde\phi_i-\phi_i\|_{L_2}^2=O_p\big(2^J/T+2^{-2J}\big),\qquad i=1,\dots,p .
-\]
-With $2^J\asymp T^{1/3}$ this gives $O_p(T^{-2/3})$, the minimax rate for Lipschitz functions.
-\end{enumerate}
-\end{Proposition}
-
-Part (i) is the univariate, intercept-augmented counterpart of~\cite[Proposition~1]{Sato2007}. Part (ii) is a series-estimator result in the spirit of~\cite{Newey1997}: the variance term is of order $\Delta/T$ because the eigenvalues of $\Gamma$ are bounded away from zero and infinity uniformly in $J$ (orthonormality of $\bm b$ and (A2)), and the bias term is the $O(2^{-J})$ sup-norm approximation error of Lipschitz functions in $V_J$. Both parts require only $\E\varepsilon_t^4<\infty$, which holds by Proposition~\ref{prop:lsn}(ii), so they apply to LSN innovations without any Cram\'er-type condition.
-
-Given $\tilde{\bm\theta}$, a starting value for $\bm\xi$ is the local MLE of the residual law, computed from the variance-corrected residuals (\ref{eq:r2}) as in Section~\ref{subsec:twostep}.
-
-\paragraph{Fisher scoring.} From $(\tilde{\bm\theta},\tilde{\bm\xi})$ we iterate
+For each $J$, the starting value of $\bm\theta$ is the least-squares solution of the regression of $x_{t,T}$ on $(1,\bm d_t')'$, which is consistent under LSN innovations because $\E\varepsilon_t^4<\infty$. The starting value of $\bm\xi$ is the local maximum likelihood estimator computed from the least-squares residuals. From these values we iterate the Fisher scoring algorithm
 \begin{equation}\label{eq:scoring}
 \bm\psi^{(m+1)}=\bm\psi^{(m)}+\lambda_m\,\mathcal I_n\big(\bm\psi^{(m)}\big)^{-1}\nabla\ell_n\big(\bm\psi^{(m)}\big),
 \end{equation}
-with the information (\ref{eq:jointscore}). Here $\mathcal I(\bm\xi)$ is computed by quadrature over the $\SN(0,1,\alpha)$ law of $\log\varepsilon/\omega$. The step $\lambda_m\in\{1,\frac12,\frac14,\dots\}$ is the largest one that increases $\ell_n$ and keeps $\bm\xi$ in the compact parameter space of (A3); we use $0.05<\omega<5$ and $|\alpha|<10$. Because each accepted step increases the likelihood and keeps every residual above the threshold, the iterations cannot reach the boundary solutions of Proposition~\ref{prop:unbounded}. Iterations stop when the increase of $\ell_n$ falls below $10^{-7}$. Standard errors are the square roots of the diagonal of $\mathcal I_n(\hat{\bm\psi})^{-1}$ (Theorem~\ref{thm:joint}).
-
-\paragraph{Resolution search.} We compute $\hat{\bm\psi}_J$ for $J=0,1,\dots$ and, to save computation, stop after two consecutive increases of (\ref{eq:bic}). This shortcut can only differ from the exhaustive search of Proposition~\ref{prop:bic} if BIC is non-monotone below its minimiser. The fit at $J=0$ is the AR($p$)-LSN model estimated by maximum likelihood, which serves as a benchmark in Section~\ref{sec:mc}.
+with the score and information (\ref{eq:jointscore}). The matrix $\mathcal I(\bm\xi)$ is computed by numerical quadrature over the $\SN(0,1,\alpha)$ law of $\log\varepsilon/\omega$. The step $\lambda_m\in\{1,\frac12,\frac14,\dots\}$ is the largest one that increases $\ell_n$ and keeps $\bm\xi$ in the compact set $0.05<\omega<5$, $|\alpha|<10$. Since each accepted step increases the likelihood and keeps every residual above the threshold, the iterations cannot drift to the degenerate solutions of Remark~\ref{rem:unbounded}. Iterations stop when the increase of $\ell_n$ is below $10^{-7}$, and standard errors are the square roots of the diagonal of $\mathcal I_n(\hat{\bm\psi})^{-1}$.
 
 \begin{quote}
-\textbf{Algorithm 1 (joint sieve maximum likelihood; proposed).}
+\textbf{Algorithm 1 (joint wavelet sieve maximum likelihood).}
 \begin{enumerate}
-\item For $J=0,1,\dots,J_{\max}$, with the Haar basis (or another wavelet family) and coarse level $l=0$:
+\item For $J=0,1,\dots,J_{\max}$, with a periodised wavelet basis (Haar or Daubechies D8 in Section~\ref{sec:mc}):
   \begin{enumerate}
-  \item compute the least-squares pilot (\ref{eq:ls}) and the residual-based pilot $\tilde{\bm\xi}$;
-  \item iterate Fisher scoring (\ref{eq:scoring}) from $(\tilde{\bm\theta},\tilde{\bm\xi})$ to obtain $\hat{\bm\psi}_J$, and compute $\mathrm{BIC}(J)$;
+  \item compute the least-squares starting value of $\bm\theta$ and the residual-based starting value of $\bm\xi$;
+  \item iterate (\ref{eq:scoring}) to obtain $\hat{\bm\psi}_J$, and compute $\mathrm{BIC}(J)$;
   \item stop after two consecutive increases of $\mathrm{BIC}$.
   \end{enumerate}
-\item Select $\hat J$ by (\ref{eq:bic}) and report $\hat\phi_i(u)=\bm b(u)'\hat{\bm\theta}_i$, $(\hat\mu,\hat\omega,\hat\alpha)$ and standard errors from $\mathcal I_n(\hat{\bm\psi})^{-1}$, together with $\hat J$ and the profile likelihood of $\mu$ (Remark~\ref{rem:ridge}).
-\item For prediction, use Section~\ref{subsec:prediction}.
+\item Select $\hat J$ by (\ref{eq:bic}) and report $\hat\phi_i(u)=\bm b(u)'\hat{\bm\theta}_i$, $(\hat\mu,\hat\omega,\hat\alpha)$ and their standard errors.
 \end{enumerate}
-\end{quote}
-
-\subsection{Two-step benchmark: least squares, thresholding and residual likelihood}\label{subsec:twostep}\label{subsec:thr}
-
-The two-step estimator keeps the resolution $2^{J-1}\le\sqrt T<2^J$ of~\cite{DNvS1999}. It estimates $\bm\theta$ by least squares (\ref{eq:ls}) and then thresholds the detail coefficients. The coefficients $\tilde b^{(i)}_{jk}$ are heteroscedastic, so a single threshold is inappropriate~\cite{DNvS1999}. Writing $\sigma^2_{ijk}$ for the variance of $\tilde b^{(i)}_{jk}$, any threshold with $\sigma_{ijk}\sqrt{2\log\#\mathcal J_T}\le\lambda_{ijk}=O(T^{-1/2}\sqrt{\log T})$ is admissible in~\cite[eq.~(2.3)]{DNvS1999}, where $\#\mathcal J_T$ is the number of detail coefficients per function. We use the \emph{individual} thresholds
-\begin{equation}\label{eq:threshold}
-\hat\lambda_{ijk}=\hat\sigma_{ijk}\sqrt{2\log\#\mathcal J_T},\qquad \hat\sigma^2_{ijk}=\big[\hat\sigma^2(D'D)^{-1}\big]_{(ijk),(ijk)},
-\end{equation}
-which use the exact finite-sample covariance of the least-squares solution instead of the plug-in approximation $T^{-1}(A^{-1}BA^{-1})$ of~\cite[Proposition~3.3]{DNvS1999}; with i.i.d.\ innovations both coincide asymptotically. Hard and soft rules,
-$\delta^{(h)}(b,\lambda)=b\,\mathbb 1(|b|>\lambda)$ and $\delta^{(s)}(b,\lambda)=\mathrm{sgn}(b)(|b|-\lambda)_+$~\cite{DonohoJohnstone1994}, are applied to the detail coefficients only, and
-\begin{equation}\label{eq:phihat}
-\hat\phi_i(u)=\sum_{k}\tilde a^{(i)}_{lk}\varphi_{lk}(u)+\sum_{l\le j<J}\sum_k\delta^{(\cdot)}\big(\tilde b^{(i)}_{jk},\hat\lambda_{ijk}\big)\psi_{jk}(u).
-\end{equation}
-
-\begin{Remark}[Rates of the thresholded estimator]\label{rem:rates}
-For innovations satisfying the Cram\'er-type bound, \cite[Theorem~2.2]{DNvS1999} shows that the thresholded estimator attains $\sup\E\|\hat\phi_i-\phi_i\|^2_{L_2}=O\big((\log T/T)^{2m_i/(2m_i+1)}\big)$ simultaneously over Besov balls of smoothness $m_i$, using moderate-deviation bounds for the empirical coefficients (their Proposition~3.2). By Lemma~\ref{lem:cumulants} this argument does not apply to LSN innovations, and we do not claim the adaptive rate for (\ref{eq:phihat}). For the benchmark, our theory rests on Proposition~\ref{prop:linear}, which holds under LSN innovations. Thresholding is used as a data-driven way to remove detail coefficients that are not distinguishable from zero, and Section~\ref{subsec:mc-stage1} shows that it improves on the linear estimator whenever the coefficient functions vary over time.
-\end{Remark}
-
-Let $\tilde e_t$ be the least-squares residuals of (\ref{eq:ls}). In this subsection and in the corresponding proofs, $\bm d^\circ_t=(1,{\bm d^\circ_t}')'$ is the full least-squares regressor, $k=1+p\Delta$ its dimension and $\Gamma=\int_0^1\E[\tilde{\bm d}^\circ(u)\tilde{\bm d}^\circ(u)']du$. The second step of the benchmark maximises (\ref{eq:loglik}) with $r_t$ replaced by the \emph{variance-corrected residuals}
-\begin{equation}\label{eq:r2}
-\hat r_t=\tilde c+\sqrt{n/(n-k)}\;\tilde e_t ,
-\end{equation}
-where the factor $\sqrt{n/(n-k)}$ compensates the variance lost by projecting $\eta_t$ on the $k$ regressors. Because $\sum_t\tilde e_t=0$ and $\tilde c$ estimates $c=\mu+m_1$, the $\hat r_t$ estimate $\mu+\varepsilon_t$.
-
-\begin{Remark}[Why least-squares and not thresholded residuals]\label{rem:residuals}
-The thresholded estimator (\ref{eq:phihat}) minimises $L_2$ risk in the $\phi$-domain, but residuals $x_{t,T}-\sum_i\hat\phi_i(t/T)x_{t-i,T}$ carry the error $\sum_i(\phi_i-\hat\phi_i)(t/T)x_{t-i,T}$, whose size is the $\phi$-error multiplied by the local level $m(t/T)$ in (\ref{eq:local-moments}). When $\sum_i\phi_i(u)$ is close to one, $m(u)$ is large and this error swamps the innovations. The least-squares residuals are not affected by this level amplification, because the intercept and the full sieve are fitted jointly.
-\end{Remark}
-
-\begin{Proposition}[First-order effect of Stage 1]\label{prop:twostep}
-Under the conditions of Proposition~\ref{prop:linear} and Theorem~\ref{thm:oracle}, let $\hat{\bm\xi}$ be the local MLE computed from $r_t(\tilde{\bm\theta})=x_{t,T}-\sum_i\bm b(t/T)'\tilde{\bm\theta}_i\,x_{t-i,T}$. Let $\bar{\bm d}_*=\lim n^{-1}\sum_t\E\bm d_t$ be the mean of the non-intercept regressors and $v_a=\sigma^2\,\bar{\bm d}_*'[\Gamma^{-1}]_{**}\bar{\bm d}_*$. Then
-\begin{equation}\label{eq:twostep-cov}
-\sqrt n(\hat{\bm\xi}-\bm\xi_0)\dto N\big(\bm 0,\;\mathcal I(\bm\xi_0)^{-1}+v_a\,\bm e_1\bm e_1'\big),\qquad \bm e_1=(1,0,0)'.
-\end{equation}
-\end{Proposition}
-
-Proposition~\ref{prop:twostep} has a transparent interpretation. The first stage perturbs every residual by $-\bm d_t'(\tilde{\bm\theta}-\bm\theta)$; to first order the likelihood sees only the average perturbation $\bar{\bm d}_*'(\tilde{\bm\theta}-\bm\theta)$, which is a pure shift and is absorbed by $\mu$. The shift is asymptotically uncorrelated with the score because $\Gamma^{-1}\E\bm d^\circ_t$ is the unit vector of the intercept (Appendix~\ref{app:proofs}). The shape parameters $(\omega,\alpha)$ are therefore first-order unaffected, and the \texttt{TVARLSN} class adds $\hat v_a/n=\bar{\bm d}_*'\widehat{\Var}(\tilde{\bm\theta}_*)\bar{\bm d}_*$ to the estimated variance of $\hat\mu$.
-
-Proposition~\ref{prop:twostep} is a first-order result for a fixed sieve. With a growing sieve, the first stage also adds to every residual a zero-mean error with average variance of order $\sigma^2k/n$, the projection of $\bm\eta$ on the $k$ regressors. For the threshold and shape parameters this error acts like measurement error in the lower tail and produces a bias of order $k/n$, which the next result quantifies. Write $\partial_r\bm s$ and $\partial_r^2\bm s$ for the first and second derivatives of the score (\ref{eq:score}) with respect to the residual, $\partial_r=-\partial_\mu$.
-
-\begin{Proposition}[Second-order bias and bias correction]\label{prop:bias}
-Let $k=k_T\to\infty$ with $k=O(\sqrt n)$, let the truncation bias of the sieve be $o(n^{-1/2})$ uniformly in $t$, and suppose that $\max_t|\hat r_t-r_t|=o_p(\min_t\varepsilon_t)$. Then the local MLE computed from (\ref{eq:r2}) satisfies
-\begin{equation}\label{eq:bias}
-\hat{\bm\xi}-\bm\xi_0=\mathcal I^{-1}\frac{1}{n}\sum_t\bm s_t+\frac{k}{n}\,\bm b(\bm\xi_0)-\bm e_1\bar{\bm d}_*'(\tilde{\bm\theta}_*-\bm\theta_*)+o_p\Big(n^{-1/2}+\frac kn\Big),
-\end{equation}
-where
-\begin{equation}\label{eq:bvec}
-\bm b(\bm\xi)=\frac12\,\mathcal I^{-1}\Big\{\sigma^2\E\big[\partial_r^2\bm s\big]-\E\big[\partial_r\bm s\,\eta\big]\Big\}.
-\end{equation}
-Consequently: (a) if $k=o(\sqrt n)$, Proposition~\ref{prop:twostep} holds with a growing sieve; (b) under the rule $2^{J-1}\le\sqrt T<2^J$, $k/\sqrt n\to\varsigma\in(0,\infty)$ and $\sqrt n(\hat{\bm\xi}-\bm\xi_0)$ has the asymptotic bias $\varsigma\,\bm b(\bm\xi_0)$; and (c) the bias-corrected estimator
-\begin{equation}\label{eq:bc}
-\hat{\bm\xi}^{\mathrm{BC}}=\hat{\bm\xi}-\frac kn\,\bm b(\hat{\bm\xi})
-\end{equation}
-is asymptotically normal with the covariance (\ref{eq:twostep-cov}) and no bias in case (b).
-\end{Proposition}
-
-The expectations in (\ref{eq:bvec}) are one-dimensional integrals with respect to the $\SN(0,1,\alpha)$ law of $z=\log\varepsilon/\omega$; we compute them by quadrature. As a numerical check, the identity $\E[\partial_r\bm s]=\mathcal I_{\cdot\mu}$ holds to seven digits. The condition $\max_t|\hat r_t-r_t|=o_p(\min_t\varepsilon_t)$ requires the Stage-1 error to be small relative to the distance between the innovations and the threshold. Asymptotically it follows from Lemma~\ref{lem:separation}, because $\max_t|\hat r_t-r_t|=O_p\big((k\log n/n)^{1/2}\big)$ is of smaller order than $n^{-c}$ for $c<1/4$ when $k\asymp\sqrt n$. Its finite-sample counterpart is the \emph{contamination ratio}
-\begin{equation}\label{eq:kappa}
-\kappa_T=\frac{\sigma\sqrt{k/n}}{q_{0.01}(\varepsilon)},
-\end{equation}
-which compares the standard deviation of the Stage-1 error with the 1\% quantile of the innovation. We apply the correction (\ref{eq:bc}) only when the plug-in estimate $\hat\kappa_T$ is below $0.5$, and we report $\hat\kappa_T$ as a diagnostic. Section~\ref{sec:mc} shows that the two-step estimator breaks down when $\kappa_T>1$, whereas the joint estimator of Section~\ref{subsec:sieveml} does not.
-
-
-\begin{quote}
-\textbf{Algorithm 2 (two-step benchmark).} (1) Least squares (\ref{eq:ls}) at $2^{J-1}\le\sqrt T<2^J$; (2) thresholding (\ref{eq:threshold})--(\ref{eq:phihat}); (3) local MLE of $\bm\xi$ from (\ref{eq:r2}), using the reparameterisation $\mu=r_{(1)}-e^{\eta}$, six starting gaps and the removal of boundary solutions; (4) correction (\ref{eq:bc}) if $\hat\kappa_T<0.5$.
 \end{quote}
 
 \subsection{One-step-ahead prediction}\label{subsec:prediction}
 
-Forecasting beyond the end of the sample requires a convention for $u>1$. Mirroring the convention $\phi_i(u)=\phi_i(0)$ for $u<0$ of Definition~\ref{def:tvar-lsn}, we take $\phi_i(u)=\phi_i(1)$ for $u>1$. The one-step-ahead predictive law of $x_{T+h,T}$ given the past is then $\hat\mu+\sum_i\hat\phi_i(1)x_{T+h-i,T}+\varepsilon$ with $\varepsilon\sim\LSN(0,\hat\omega,\hat\alpha)$. Its mean is obtained by adding $m_1(\hat\omega,\hat\alpha)$ and its quantiles by adding the LSN quantiles. With the joint estimator, $\hat\phi_i$ and $\hat{\bm\xi}$ come from the same likelihood maximisation and are therefore coherent. For the two-step benchmark we use the least-squares $\tilde\phi_i(1)$ with the residual-based $\hat{\bm\xi}$ (Remark~\ref{rem:residuals}).
+For forecasting beyond the sample we take $\phi_i(u)=\phi_i(1)$ for $u>1$. The predictive law of $x_{T+1,T}$ given the past is then $\hat\mu+\sum_i\hat\phi_i(1)x_{T+1-i,T}+\varepsilon$ with $\varepsilon\sim\LSN(0,\hat\omega,\hat\alpha)$. Its mean is obtained by adding $m_1(\hat\omega,\hat\alpha)$ and its quantiles by adding the LSN quantiles. Since $\hat\phi_i$ and $\hat{\bm\xi}$ come from the same likelihood, the point forecast and the prediction intervals are coherent.
 
 %% =====================================================================================
 \section{Monte Carlo Simulation Study}\label{sec:mc}
 %% =====================================================================================
 
-The simulation study has three goals: (i) to assess the joint sieve maximum likelihood estimator (Algorithm~1) of the coefficient functions and of the innovation law; (ii) to compare it with the two-step benchmark (Algorithm~2), including its bias correction; and (iii) to compare the TVAR($p$)-LSN model with classical autoregressive models in terms of estimation and one-step-ahead prediction.
+We examine the finite-sample properties of the joint wavelet sieve maximum likelihood estimator (Algorithm~1) for the coefficient functions and for the parameters of the innovation law.
 
 \subsection{Simulation design}\label{subsec:design}
 
-\paragraph{Data-generating processes.} We simulate (\ref{eq:model}) with $p=2$, $\mu=1$ and four coefficient scenarios (Figure~\ref{fig:paths}):
+The model (\ref{eq:model}) is generated with $p=2$, $\mu=1$ and three scenarios for the coefficient functions, which are shown as dashed lines in Figure~\ref{fig:functions}:
 \begin{itemize}
-\item[S0] (constant coefficients, benchmark): $\phi_1(u)=0.6$, $\phi_2(u)=0.2$. The classical AR(2) model is correctly specified.
-\item[S1] (smooth): $\phi_1(u)=0.5+0.3\cos(2\pi u)$, $\phi_2(u)=-0.2+0.3u$.
-\item[S2] (steep but Lipschitz): $\phi_1(u)=1.69-0.31/\{1+e^{-(u-0.6)/0.02}\}$, $\phi_2(u)=-0.81$, a smoothed version of Example~1 of~\cite{DNvS1999}.
-\item[S3] (robustness check outside (A1)): $\phi_1(u)=1.6\cos\{1.5-\cos(4\pi u+\pi)\}$ for $u\le0.25$ or $u>0.75$, $\phi_1(u)=1.6\cos\{3-\cos(4\pi u+\pi/2)\}$ otherwise, and $\phi_2(u)=-0.81$. This is Example~2 of~\cite{DNvS1999} with amplitude $1.6$ instead of $1.8$, so that the local mean stays bounded.
+\item[S0] (constant coefficients): $\phi_1(u)=0.6$ and $\phi_2(u)=0.2$, so the classical AR(2) model is correctly specified;
+\item[S1] (smooth, periodic): $\phi_1(u)=0.4\cos(3\pi u)$ and $\phi_2(u)=0.5\,(0.7\sqrt u-0.5\sin1.2\pi u)$, functions of the type used for the time-varying loadings in~\cite{Catano2021};
+\item[S2] (regime change): $\phi_1(u)=-0.4+\{1+e^{-(u-0.5)/0.04}\}^{-1}$, a steep but Lipschitz transition from $-0.4$ to $0.6$ around $u=0.5$, and $\phi_2(u)=0.3-0.5u$, a linear drift.
 \end{itemize}
-All four satisfy (A2) uniformly; the smallest root moduli are $1.193$, $1.099$, $1.111$ and $1.111$. The innovation sets are P1: $(\omega,\alpha)=(0.5,2)$, P2: $(0.5,-2)$, and P3: $(1,2)$, a heavy-tailed stress test (Figure~\ref{fig:densities}). The population contamination ratios (\ref{eq:kappa}) are $\kappa_T\approx0.21$--$0.30$ for P1, $0.23$--$0.32$ for P2 and $1.33$--$1.90$ for P3. The estimation sample sizes are $T\in\{512,1024,2048,4096\}$, and each of the $4\times3\times4=48$ cells has $R=100$ replications. In each replication we simulate $N=T+H$ observations with $H=T/8$, using the convention $\phi_i(u)=\phi_i(1)$ for $u>1$ of Section~\ref{subsec:prediction}. All models are fitted to the first $T$ observations, and the last $H$ are used for one-step-ahead forecast evaluation.
+The three scenarios satisfy (A2) uniformly, with smallest root moduli $1.19$, $1.07$ and $1.28$. The innovations follow three LSN laws (Figure~\ref{fig:densities}): P1 with $(\omega,\alpha)=(0.5,2)$, moderately right-skewed; P2 with $(\omega,\alpha)=(0.5,-2)$, whose mass is concentrated close to the threshold; and P3 with $(\omega,\alpha)=(1,2)$, with a heavy right tail. The sample sizes are $T\in\{512,1024,2048\}$, and each of the $3\times3\times3=27$ cells has $R=100$ replications.
 
-\paragraph{Competing models.} All competitors have order $p=2$:
-\begin{itemize}
-\item \textbf{AR-N}: the classical AR($p$) model with intercept, estimated by ordinary least squares~\cite{BrockwellDavis1991}, with Gaussian predictive law $N(\hat c+\sum_i\hat\phi_ix_{t-i},\hat\sigma^2)$;
-\item \textbf{AR-LSN}: the constant-coefficient AR($p$) model with LSN innovations, estimated by maximum likelihood. It is the member $J=0$ of the sieve and the natural extension of the skew-normal autoregressions of~\cite{Bondon2009,Sharafi2016};
-\item \textbf{TVAR-N}: the wavelet TVAR($p$) model of~\cite{DNvS1999} (Haar basis, least squares, hard thresholding) with a Gaussian predictive law;
-\item \textbf{TVAR-LSN (two-step)}: Algorithm~2, with and without the bias correction (BC);
-\item \textbf{TVAR-LSN (joint ML)}: the proposed Algorithm~1 (Haar basis, resolution chosen by BIC).
-\end{itemize}
-As a benchmark for the innovation parameters we also compute the oracle MLE from the true $r_t=\mu+\varepsilon_t$, which is infeasible in practice.
+In every replication the model is estimated by Algorithm~1 with two periodised wavelet bases, the Haar basis and the Daubechies basis with eight coefficients (D8), as in~\cite{Catano2021}. The resolution is chosen by BIC in both cases. As a reference for the coefficient functions we also fit the classical AR(2) model with constant coefficients by least squares~\cite{BrockwellDavis1991}, and as a reference for $(\mu,\omega,\alpha)$ the infeasible oracle maximum likelihood estimator computed from the true $\mu+\varepsilon_t$.
 
-\paragraph{Performance measures.} For the coefficient functions we report the mean integrated squared error, MISE $=R^{-1}\sum_r T^{-1}\sum_t\{\hat\phi_i(t/T)-\phi_i(t/T)\}^2$. For $(\mu,\omega,\alpha)$ we report the median and the root mean squared error (RMSE). For the forecasts we report three measures over the $H$ evaluation points: the RMSE of the predictive mean relative to the infeasible oracle forecast $\mu+m_1+\sum_i\phi_i(1)x_{t-i}$; the empirical coverage of the central 90\% prediction interval; and the interval score of Gneiting and Raftery~\cite{GneitingRaftery2007}, $\mathrm{IS}=(u-l)+\frac2a(l-x)\mathbb 1\{x<l\}+\frac2a(x-u)\mathbb 1\{x>u\}$ with $a=0.1$. The interval score is a proper scoring rule that rewards narrow intervals and penalises misses. Forecast measures are averaged over replications (coverage) or summarised by their median (relative RMSE and IS), which is robust to the occasional failure of a Stage-2 fit.
+The precision of the coefficient functions is measured by the mean integrated squared error
+\[
+\mathrm{MISE}=\frac1R\sum_{r=1}^R\frac{1}{2}\sum_{i=1}^{2}\frac1T\sum_{t=1}^T\big\{\hat\phi_i^{(r)}(t/T)-\phi_i(t/T)\big\}^2,
+\]
+and that of $(\hat\mu,\hat\omega,\hat\alpha)$ by the median and the root mean squared error (RMSE) over the replications.
 
 \paragraph{Computational details and use of generative AI.} All computations use Python 3 with NumPy, SciPy, PyWavelets and pandas; the code is described in the Data Availability Statement. In accordance with MDPI's policy on generative AI, we disclose that the generative AI tool Claude (Anthropic; see Acknowledgments) was used in the preparation of this study: (i) to draft parts of the text and the proofs in Appendix~\ref{app:proofs} from the authors' specifications, (ii) to write, test and document the simulation code, and (iii) to compute and tabulate the Monte Carlo results. All mathematical arguments were checked by the authors. All numerical results are produced by the deposited code with fixed random seeds and can be reproduced independently; no result in the paper was produced by the AI tool other than through that code.
 
 \begin{figure}[H]
-\includegraphics[width=10.5cm]{figures/fig_lsn_densities.pdf}
-\caption{LSN$(0,\omega,\alpha)$ densities for the innovation sets of the Monte Carlo study and the log-normal reference ($\alpha=0$).\label{fig:densities}}
-\end{figure}
-
-\begin{figure}[H]
-\begin{adjustwidth}{-\extralength}{0cm}
 \centering
-\includegraphics[width=16cm]{figures/fig_example_paths.pdf}
-\end{adjustwidth}
-\caption{One simulated path per scenario ($T=1024$, set P1; top row) and the true coefficient functions together with the two-step estimate (Haar least-squares projection with hard thresholding) and the joint sieve MLE with BIC-selected resolution (middle and bottom rows).\label{fig:paths}}
+\includegraphics[width=10cm]{figures/fig_lsn_densities.pdf}
+\caption{Densities of the LSN$(0,\omega,\alpha)$ innovation laws of the simulation study and of the log-normal law ($\alpha=0$).\label{fig:densities}}
 \end{figure}
 
-\subsection{Estimation of the coefficient functions}\label{subsec:mc-stage1}
+\subsection{Estimation of the coefficient functions}\label{subsec:mc-functions}
 
-Table~\ref{tab:mise} reports the MISE of the joint sieve MLE, of the least-squares wavelet estimators used by the two-step benchmark and of the classical AR(2) fit, for set P1. The other innovation sets give the same ranking.
-\begin{enumerate}
-\item \emph{Resolution choice.} The BIC selects $J=0$ in every replication of S0, so the joint estimator coincides with the AR(2)-LSN model when the coefficients are constant, as predicted by Proposition~\ref{prop:bic}. In S1 and S2 it selects $J=4$ or $5$, and in S3 $J=5$ or $6$. It selects $J=0$ in at most 9\% of the replications of S1 ($T=512$) and in 3--5\% of those of S3.
-\item \emph{Constant coefficients (S0).} The joint MLE is more precise than ordinary least squares even for the classical AR(2) model (MISE$\times100$ of $0.07$ against $0.19$ at $T=512$, and $0.01$ against $0.03$ at $T=4096$), in line with the efficiency factor $\sigma^2i_{\mu\mu}=2.8$ of Proposition~\ref{prop:efficiency}. The least-squares wavelet estimators pay a large price for unnecessary flexibility.
-\item \emph{Time-varying coefficients (S1, S2).} The classical AR(2) estimator is inconsistent: its MISE does not decrease with $T$. For the steep transition S2 the joint MLE is the most precise estimator of $\phi_1$ at every $T$, with a MISE 2 to 4 times smaller than that of the hard-thresholded Haar estimator (from $0.81$ to $0.13$ against $2.06$ to $0.36$). For the smooth scenario S1 it is the best estimator of $\phi_1$ for $T\le1024$. For larger $T$ the thresholded D8 estimator is better ($0.15$ against $0.31$ at $T=4096$), because a smooth function is approximated better by a smooth basis than by the Haar sieve used for the joint MLE.
-\item \emph{Discontinuous coefficients (S3, outside (A1)).} The jumps lie at the dyadic points $0.25$ and $0.75$, which the Haar least-squares projection at the DNvS resolution reproduces exactly. The Haar least-squares estimators are therefore the best here. The joint MLE pays for its smaller resolution and for occasional selections of $J=0$.
-\end{enumerate}
-Figure~\ref{fig:bands} shows pointwise Monte Carlo bands of the joint MLE.
+Table~\ref{tab:mise} reports the MISE and Figure~\ref{fig:functions} shows the true functions together with the pointwise median and the 5--95\% band of the estimates for $T=1024$ and the law P1.
+
+\begin{itemize}
+\item \emph{Choice of the resolution.} In S0 the BIC selects $J=0$ in all replications with both bases (except one of the 900 D8 fits), so the procedure recovers the classical AR(2)-LSN model when the coefficients are constant, as predicted by Proposition~\ref{prop:bic}. In S1 and S2 it selects $J=3$ or $J=4$, that is, 8 or 16 coefficients per function, in most replications; the exception is S2 under P2, where $J=1$ is frequent (see below).
+\item \emph{Constant coefficients.} In S0 the joint estimator is more precise than the least-squares AR(2) fit, although both are consistent: its MISE is 33--40\% of that of least squares under P1 and 7--10\% under P3, in line with the efficiency factors $2.8$ and $17$ of Remark~\ref{rem:efficiency}. Under P2, where the factor is only $1.24$, the gain is small.
+\item \emph{Time-varying coefficients.} The classical AR(2) estimator is inconsistent: its MISE stays at about $0.22$ in S1 and $0.29$ in S2 under P1 for every $T$. The MISE of the joint estimator decreases with $T$ in every cell and, with the Haar basis under P1 and P3, it is 13 to 110 times smaller than that of the AR(2) fit; under P1 it falls from $0.016$ to $0.005$ in S1 and from $0.018$ to $0.004$ in S2 with the Haar basis.
+\item \emph{Haar versus D8.} Under P1 and P3 the Haar basis is more precise than D8, even for the smooth functions of S1. Figure~\ref{fig:functions} shows why: the periodised D8 basis treats $[0,1]$ as a circle and produces boundary distortions where $\phi_i(0)\neq\phi_i(1)$, as for $\phi_1$ in S1 and S2, whereas the Haar basis has no boundary effects and its step approximation follows both the smooth and the steep functions closely. Away from the boundaries, the D8 estimate is smoother and closer to the smooth functions of S1. Under P2 neither basis dominates.
+\end{itemize}
 
 \begin{table}[H]
-\caption{MISE$\times100$ of $\hat\phi_1/\hat\phi_2$ (innovation set P1, $R=100$). ``AR(2)'': classical constant-coefficient OLS fit. ``LS none/hard'': Haar least-squares projection at $2^{J-1}\le\sqrt T<2^J$ without and with hard thresholding (two-step benchmark); ``D8 hard'': the same with the Daubechies D8 basis. ``Joint ML'': the proposed joint sieve MLE (Haar basis); its last column gives the modal BIC resolution $\hat J$ and its range.\label{tab:mise}}
+\caption{MISE$\times100$ of the coefficient functions (average over $\phi_1$ and $\phi_2$) of the classical AR(2) model estimated by least squares and of the joint wavelet sieve MLE with the Haar and D8 bases, for each innovation law. The smallest value of each law is in bold; $R=100$.\label{tab:mise}}
 \begin{adjustwidth}{-\extralength}{0cm}
 \footnotesize
-\begin{tabularx}{\fulllength}{ccCCCCCc}
+\begin{tabularx}{\fulllength}{cc CCC CCC CCC}
 \toprule
-\textbf{Scen.} & $\bm T$ & \textbf{AR(2)} & \textbf{LS none} & \textbf{LS hard} & \textbf{D8 hard} & \textbf{Joint ML} & $\bm{\hat J}$\\
+ & & \multicolumn{3}{c}{\textbf{P1: $\bm{\omega=0.5,\ \alpha=2}$}} & \multicolumn{3}{c}{\textbf{P2: $\bm{\omega=0.5,\ \alpha=-2}$}} & \multicolumn{3}{c}{\textbf{P3: $\bm{\omega=1,\ \alpha=2}$}}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+\textbf{Scen.} & $\bm T$ & AR(2) & Haar & D8 & AR(2) & Haar & D8 & AR(2) & Haar & D8\\
 \midrule
-S0 & 512 & 0.19/0.17 & 5.86/6.25 & 1.27/1.65 & 1.47/2.17 & 0.07/0.07 & 0 [0,0] \\
-S0 & 1024 & 0.10/0.11 & 5.71/6.01 & 1.01/1.33 & 1.38/1.98 & 0.03/0.03 & 0 [0,0] \\
-S0 & 2048 & 0.05/0.05 & 2.62/2.78 & 0.24/0.40 & 0.26/0.48 & 0.02/0.02 & 0 [0,0] \\
-S0 & 4096 & 0.03/0.03 & 2.62/2.80 & 0.19/0.37 & 0.23/0.47 & 0.01/0.01 & 0 [0,0] \\
-S1 & 512 & 12.47/8.66 & 4.51/4.57 & 2.81/1.23 & 3.24/1.15 & 1.97/1.75 & 4 [3,4] \\
-S1 & 1024 & 11.70/8.89 & 4.75/4.98 & 1.64/1.26 & 1.37/0.95 & 1.14/0.93 & 4 [4,4] \\
-S1 & 2048 & 11.65/8.62 & 2.23/2.29 & 1.08/0.56 & 0.37/0.76 & 0.66/0.60 & 5 [4,5] \\
-S1 & 4096 & 11.35/8.77 & 2.20/2.26 & 0.85/0.37 & 0.15/0.55 & 0.31/0.28 & 5 [5,5] \\
-S2 & 512 & 3.29/1.60 & 4.01/3.65 & 2.06/0.68 & 2.48/0.79 & 0.81/0.83 & 4 [4,4] \\
-S2 & 1024 & 3.32/1.45 & 4.04/3.62 & 1.54/0.51 & 1.74/0.52 & 0.37/0.38 & 4 [4,4] \\
-S2 & 2048 & 3.38/1.36 & 1.45/1.35 & 0.52/0.16 & 0.69/0.16 & 0.25/0.24 & 5 [4,5] \\
-S2 & 4096 & 3.34/1.38 & 1.47/1.35 & 0.36/0.12 & 0.48/0.13 & 0.13/0.13 & 5 [5,5] \\
-S3 & 512 & 128.75/168.43 & 2.35/1.53 & 3.86/0.22 & 14.88/7.08 & 2.45/1.42 & 5 [5,5] \\
-S3 & 1024 & 133.63/176.47 & 1.69/1.41 & 2.61/0.06 & 8.46/3.45 & 1.50/0.51 & 5 [5,5] \\
-S3 & 2048 & 141.00/176.60 & 0.88/0.66 & 1.44/0.04 & 6.53/3.49 & 2.36/0.41 & 5 [0,6] \\
-S3 & 4096 & 143.55/175.87 & 0.73/0.64 & 1.05/0.02 & 3.44/1.74 & 1.38/0.55 & 6 [0,6] \\
+S0 & 512 & 0.18 & 0.070 & \textbf{0.070} & 0.20 & \textbf{0.16} & 0.16 & 0.17 & 0.016 & \textbf{0.016} \\
+ & 1024 & 0.096 & \textbf{0.032} & 0.032 & 0.085 & 0.073 & \textbf{0.073} & 0.092 & 0.007 & \textbf{0.007} \\
+ & 2048 & 0.043 & 0.017 & \textbf{0.017} & 0.044 & 0.038 & \textbf{0.038} & 0.041 & 0.003 & \textbf{0.003} \\
+\midrule
+S1 & 512 & 21.73 & \textbf{1.65} & 2.25 & 24.20 & 8.82 & \textbf{2.94} & 11.40 & \textbf{0.78} & 2.13 \\
+ & 1024 & 21.70 & \textbf{0.89} & 1.89 & 24.32 & \textbf{2.53} & 2.79 & 11.07 & \textbf{0.36} & 1.69 \\
+ & 2048 & 21.71 & \textbf{0.53} & 1.09 & 24.22 & 1.61 & \textbf{1.34} & 10.89 & \textbf{0.25} & 1.19 \\
+\midrule
+S2 & 512 & 28.64 & \textbf{1.77} & 2.05 & 30.83 & 8.27 & \textbf{7.16} & 19.88 & \textbf{0.71} & 1.28 \\
+ & 1024 & 28.62 & \textbf{0.64} & 1.02 & 30.59 & 3.55 & \textbf{3.05} & 19.79 & \textbf{0.33} & 0.96 \\
+ & 2048 & 28.79 & \textbf{0.37} & 0.79 & 30.61 & \textbf{1.08} & 1.66 & 19.74 & \textbf{0.18} & 0.64 \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
@@ -486,185 +303,82 @@ S3 & 4096 & 143.55/175.87 & 0.73/0.64 & 1.05/0.02 & 3.44/1.74 & 1.38/0.55 & 6 [0
 \begin{figure}[H]
 \begin{adjustwidth}{-\extralength}{0cm}
 \centering
-\includegraphics[width=16cm]{figures/fig_mc_bands.pdf}
+\includegraphics[width=17cm]{figures/fig_functions.pdf}
 \end{adjustwidth}
-\caption{Pointwise Monte Carlo median and 5--95\% band of the joint sieve MLE of $\phi_1$ and $\phi_2$ ($T=1024$, set P1, 100 replications); the dashed line is the true function.\label{fig:bands}}
+\caption{True coefficient functions (dashed) and joint wavelet sieve ML estimates with the Haar and D8 bases: pointwise median (solid) and 5--95\% band over $R=100$ replications, for $T=1024$ and the innovation law P1. Rows: scenarios S0--S2; columns: $\phi_1$ and $\phi_2$ with each basis. The two panels of each coefficient share the vertical axis.\label{fig:functions}}
 \end{figure}
 
-\subsection{Estimation of the innovation law}\label{subsec:mc-stage2}
+\subsection{Estimation of the innovation law}\label{subsec:mc-law}
 
-Table~\ref{tab:stage2} compares the joint MLE of $(\mu,\omega,\alpha)$ with the two-step estimator and the oracle for scenario S1. Scenarios S0, S2 and S3, and the bias-corrected two-step estimator, are reported in Appendix~\ref{app:tables}.
+Table~\ref{tab:params} reports the median and RMSE of $(\hat\mu,\hat\omega,\hat\alpha)$.
 
-\emph{Heavy tails (P3).} The joint estimator removes the breakdown of the two-step approach. In S1 the median $\hat\omega$ of the joint MLE is $1.00$--$1.02$ and the median $\hat\mu$ is $0.94$--$0.99$. The two-step estimator gives $\hat\omega\approx1.45$--$1.62$ and a negative $\hat\mu$ for $T\ge1024$, because the contamination ratio of its least-squares residuals is $\kappa_T\ge1.3$ (Proposition~\ref{prop:bias}). The joint estimator does not use least-squares residuals, so $\kappa_T$ plays no role, and it inherits the efficiency gain $\sigma^2i_{\mu\mu}=17$ of Proposition~\ref{prop:efficiency}. The same holds in S0 and S2. In S3 the median $\hat\omega$ remains close to the truth ($1.02$--$1.06$) and the median $\hat\mu$ lies between $0.70$ and $0.92$, but a few replications in which BIC selects $J=0$ inflate the RMSE of $\hat\mu$.
-
-\emph{Moderate skewness (P1).} The scale is estimated with negligible bias by the joint MLE (median $0.49$--$0.50$ in S1). The joint MLE also reduces the bias of $\hat\alpha$: its median is $1.34$--$1.77$ in S1 and $1.85$--$2.04$ in S2, against $1.09$--$1.23$ for the two-step estimator. The RMSE of $\hat\alpha$ at $T=4096$ is $0.28$ (S1) and $0.23$ (S2), against $0.76$ for the two-step estimator. The location remains weakly identified along the ridge of Remark~\ref{rem:ridge}: the joint MLE moves along it in the opposite direction to the two-step estimator ($\hat\mu<1$ instead of $\hat\mu>1$), and the bias vanishes as $T$ grows (median $\hat\mu=0.90$ in S1 and $0.97$ in S2 at $T=4096$). In S0 the joint MLE equals the AR(2)-LSN MLE and is as precise as the oracle, while the two-step estimator of $\mu$ is biased (median $2.2$--$3.7$) because of the level effect discussed in Remark~\ref{rem:residuals}.
-
-\emph{Mass near the threshold (P2).} This set remains difficult. With $\alpha=-2$ most of the innovation mass lies close to the threshold, so a small sieve approximation error shifts the residuals across it. The joint MLE then converges to a spurious mode ($\hat\omega\approx0.25$, $\hat\alpha\approx0.45$): in S1 up to $T=2048$, reaching the correct mode at $T=4096$, and in S2 and S3 at every $T$ considered. The two-step estimator, whose sieve is larger, reaches the correct mode from $T=2048$ in S1 and S2 and at $T=4096$ in S3. When the coefficients are constant (S0), the joint MLE is close to the oracle.
-
-\emph{Inference.} The Wald intervals based on $\mathcal I_n(\hat{\bm\psi})^{-1}$ have coverage close to 95\% for $\omega$ in S0--S2 under P1 and P3 (0.71--0.99, mostly above 0.85). Coverage is low for $\mu$ and, in some cells, $\alpha$. This is the finite-sample effect of the ridge, which the first-order theory of Theorem~\ref{thm:joint} does not capture.
-
-\begin{table}[H]
-\caption{Innovation law in scenario S1: median (RMSE) of the joint sieve MLE (Algorithm~1), the two-step estimator (Algorithm~2) and the oracle. True values $\mu=1$; $(\omega,\alpha)=(0.5,2)$ in P1, $(0.5,-2)$ in P2 and $(1,2)$ in P3; $R=100$. $\kappa_T$ is the contamination ratio (\ref{eq:kappa}) of the two-step estimator.\label{tab:stage2}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\fulllength}{ccc CCC CCC CCC}
-\toprule
- & & & \multicolumn{3}{c}{\textbf{Joint ML}} & \multicolumn{3}{c}{\textbf{Two-step}} & \multicolumn{3}{c}{\textbf{Oracle}}\\
-\textbf{Set} & $\bm T$ & $\bm{\kappa_T}$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
-\midrule
-P1 & 512 & 0.30 & 0.63 (0.50) & 0.50 (0.03) & 1.46 (1.04) & 1.48 (0.53) & 0.50 (0.03) & 1.09 (0.92) & 1.02 (0.24) & 0.50 (0.03) & 1.75 (1.24) \\
-P1 & 1024 & 0.30 & 0.59 (0.42) & 0.49 (0.02) & 1.34 (0.73) & 1.55 (0.58) & 0.51 (0.03) & 1.15 (0.84) & 1.01 (0.17) & 0.50 (0.02) & 1.97 (0.90) \\
-P1 & 2048 & 0.21 & 0.79 (0.28) & 0.50 (0.01) & 1.68 (0.59) & 1.33 (0.35) & 0.49 (0.02) & 1.19 (0.80) & 1.00 (0.13) & 0.50 (0.01) & 1.96 (0.65) \\
-P1 & 4096 & 0.21 & 0.90 (0.12) & 0.50 (0.01) & 1.77 (0.28) & 1.36 (0.36) & 0.49 (0.02) & 1.22 (0.76) & 1.00 (0.05) & 0.50 (0.01) & 2.02 (0.31) \\
-\midrule
-P2 & 512 & 0.32 & -1.11 (2.01) & 0.27 (0.23) & 0.52 (2.49) & 0.74 (0.31) & 0.25 (0.21) & 0.46 (2.02) & 0.98 (0.14) & 0.47 (0.12) & -1.93 (1.07) \\
-P2 & 1024 & 0.32 & -0.05 (1.24) & 0.25 (0.23) & 0.46 (2.31) & 1.04 (0.22) & 0.25 (0.19) & 0.45 (1.85) & 1.00 (0.08) & 0.49 (0.08) & -1.98 (0.62) \\
-P2 & 2048 & 0.23 & -0.05 (0.96) & 0.25 (0.23) & 0.45 (2.23) & 1.01 (0.20) & 0.49 (0.16) & -1.90 (1.54) & 1.00 (0.06) & 0.50 (0.05) & -2.03 (0.44) \\
-P2 & 4096 & 0.23 & 0.72 (0.45) & 0.50 (0.18) & -1.97 (1.65) & 1.16 (0.18) & 0.50 (0.10) & -1.99 (0.93) & 1.00 (0.02) & 0.50 (0.03) & -2.01 (0.18) \\
-\midrule
-P3 & 512 & 1.90 & 0.97 (0.27) & 1.01 (0.04) & 0.99 (1.41) & 0.48 (2.11) & 1.45 (0.60) & 2.69 (0.63) & 1.06 (0.15) & 1.00 (0.03) & 1.68 (0.78) \\
-P3 & 1024 & 1.89 & 0.94 (0.14) & 1.00 (0.03) & 1.66 (0.47) & -0.16 (2.03) & 1.58 (0.66) & 2.92 (0.90) & 1.01 (0.12) & 0.99 (0.03) & 1.90 (0.61) \\
-P3 & 2048 & 1.33 & 0.94 (0.09) & 1.02 (0.03) & 1.81 (0.30) & -0.31 (2.11) & 1.49 (0.60) & 3.14 (1.16) & 1.00 (0.08) & 1.00 (0.02) & 1.99 (0.45) \\
-P3 & 4096 & 1.33 & 0.99 (0.78) & 1.00 (0.15) & 1.85 (0.33) & -0.94 (3.79) & 1.62 (0.77) & 3.28 (1.31) & 1.00 (0.06) & 1.00 (0.01) & 1.99 (0.32) \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{figure}[H]
-\begin{adjustwidth}{-\extralength}{0cm}
-\centering
-\includegraphics[width=15cm]{figures/fig_profile_loglik.pdf}
-\end{adjustwidth}
-\caption{Profile log-likelihood $\ell_p(\mu)$ for $n=1000$ i.i.d.\ observations $r_t=1+\varepsilon_t$, $\varepsilon_t\sim\LSN(0,0.5,2)$. (\textbf{a})~Full range: the profile decreases as $\mu\uparrow r_{(1)}$ over every gap representable in floating point, even though the supremum is $+\infty$ (Proposition~\ref{prop:unbounded}). (\textbf{b})~Zoom: a nearly flat ridge between $\mu\approx0.95$ and $\mu\approx1.5$ with a second local maximum, the weak identification described in Remark~\ref{rem:ridge}.\label{fig:profile}}
-\end{figure}
-
-\subsection{Comparison with classical autoregressive models: one-step-ahead prediction}\label{subsec:mc-forecast}
-
-Tables~\ref{tab:forecast} and~\ref{tab:forecastP3} and Figure~\ref{fig:forecast} compare the coverage and interval score of the five competitors for sets P1 and P3. Set P2 and the relative RMSE of the point forecasts are reported in Appendix~\ref{app:tables}.
-
-\emph{Constant coefficients (S0).} BIC selects $J=0$, so the joint TVAR-LSN estimator coincides with AR-LSN. Both have the best interval score in every cell (P1: 2.44--2.52; P3: 8.99--10.44), with coverage of $0.90$ and the same point accuracy as the classical AR-N model (relative RMSE $1.000$). The least-squares TVAR models lose 3--22\% in RMSE. The data-driven resolution therefore removes the cost of allowing time variation when none is present.
-
-\emph{Time-varying coefficients, moderate skewness (P1).} The classical AR-N model has 44--45\% (S2) and 162--177\% (S3) larger RMSE than the oracle forecast and under-covers in S2. The AR-LSN model is the worst competitor whenever the coefficients vary: a skewed law fitted to a misspecified constant-coefficient model produces far too wide intervals. The joint TVAR-LSN estimator has the best interval score at every $T$ in S2 (2.45--2.54) and S3 (2.48--2.66), with relative RMSE $1.002$--$1.025$. In the smooth scenario S1 the two-step estimator has the best interval score for $T\le2048$, and the joint estimator only at $T=4096$. This reflects the coarser Haar sieve chosen by BIC near the end of the sample, which also increases its relative RMSE to $1.03$--$1.14$.
-
-\emph{Heavy tails (P3).} Here the joint estimator dominates. In S1--S3 its interval score (10.1--11.7) is the smallest at every $T$. The Gaussian TVAR-N model scores 12.3--13.6, the two-step TVAR-LSN 18.4--24.4 (its intervals over-cover, 0.98--1.00), and the classical AR-N 14.4--27.6. The coverage of the joint estimator is 0.88--0.94 and its relative RMSE 1.001--1.033, also the best. The model that previously had to fall back to a Gaussian predictive law in this regime now gives the best predictive distribution.
-
-\emph{Mass near the threshold (P2).} The joint estimator has the best interval score in S0, in S2 for $T\ge1024$ and in S3 at $T=512$, $2048$ and $4096$. In S1 the two-step or the AR-N model is better, consistent with the spurious mode described in Section~\ref{subsec:mc-stage2}.
-
-\begin{table}[H]
-\caption{One-step-ahead forecasts, innovation set P1: coverage of the 90\% prediction interval (mean over replications) and interval score (median). ``2S'': two-step TVAR-LSN; ``Joint'': joint sieve ML TVAR-LSN. The best value in each row and block is in bold (for coverage, the closest to 0.90; on ties the first model). $R=100$, $H=T/8$.\label{tab:forecast}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\fulllength}{cc CCCCC CCCCC}
-\toprule
- & & \multicolumn{5}{c}{\textbf{Coverage of the 90\% interval}} & \multicolumn{5}{c}{\textbf{Interval score}}\\
-\textbf{Scen.} & $\bm T$ & AR-N & AR-LSN & TVAR-N & 2S & Joint & AR-N & AR-LSN & TVAR-N & 2S & Joint\\
-\midrule
-S0 & 512 & 0.934 & \textbf{0.898} & 0.882 & 0.859 & 0.898 & 2.68 & \textbf{2.44} & 2.81 & 2.79 & 2.44 \\
-S0 & 1024 & 0.930 & \textbf{0.895} & 0.891 & 0.886 & 0.895 & 2.76 & \textbf{2.50} & 2.94 & 2.81 & 2.50 \\
-S0 & 2048 & 0.933 & \textbf{0.897} & 0.918 & 0.875 & 0.897 & 2.79 & \textbf{2.52} & 2.86 & 2.66 & 2.52 \\
-S0 & 4096 & 0.934 & \textbf{0.898} & 0.922 & 0.893 & 0.898 & 2.74 & \textbf{2.51} & 2.76 & 2.66 & 2.51 \\
-\midrule
-S1 & 512 & 0.951 & 0.892 & \textbf{0.896} & 0.916 & 0.920 & 2.69 & 4.24 & 2.97 & \textbf{2.66} & 2.72 \\
-S1 & 1024 & 0.950 & 0.959 & \textbf{0.910} & 0.914 & 0.915 & 2.79 & 4.36 & 2.86 & \textbf{2.61} & 2.77 \\
-S1 & 2048 & 0.942 & 0.982 & 0.922 & \textbf{0.914} & 0.918 & 2.92 & 4.54 & 2.85 & \textbf{2.59} & 2.64 \\
-S1 & 4096 & 0.937 & 0.997 & 0.923 & \textbf{0.905} & 0.926 & 2.99 & 5.74 & 2.90 & 2.63 & \textbf{2.61} \\
-\midrule
-S2 & 512 & 0.871 & 0.953 & 0.909 & \textbf{0.897} & 0.882 & 3.47 & 4.70 & 2.67 & 2.68 & \textbf{2.49} \\
-S2 & 1024 & 0.864 & 0.976 & \textbf{0.903} & 0.892 & 0.904 & 3.73 & 5.54 & 2.96 & 2.81 & \textbf{2.54} \\
-S2 & 2048 & 0.864 & 0.987 & 0.923 & 0.894 & \textbf{0.901} & 3.71 & 6.25 & 2.72 & 2.55 & \textbf{2.45} \\
-S2 & 4096 & 0.865 & 0.994 & 0.925 & 0.894 & \textbf{0.900} & 3.78 & 8.37 & 2.83 & 2.64 & \textbf{2.50} \\
-\midrule
-S3 & 512 & 0.961 & 0.998 & \textbf{0.923} & 0.948 & 0.865 & 7.64 & 67.70 & 2.82 & 2.85 & \textbf{2.66} \\
-S3 & 1024 & 0.948 & 1.000 & 0.916 & 0.911 & \textbf{0.890} & 7.37 & 68.59 & 2.88 & 2.80 & \textbf{2.59} \\
-S3 & 2048 & 0.931 & 1.000 & 0.931 & 0.913 & \textbf{0.907} & 7.09 & 57.36 & 2.72 & 2.53 & \textbf{2.48} \\
-S3 & 4096 & 0.918 & 1.000 & 0.928 & \textbf{0.901} & 0.895 & 7.27 & 78.85 & 2.76 & 2.62 & \textbf{2.54} \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{table}[H]
-\caption{One-step-ahead forecasts, innovation set P3 (heavy tails): coverage of the 90\% prediction interval and interval score; notation as in Table~\ref{tab:forecast}.\label{tab:forecastP3}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\fulllength}{cc CCCCC CCCCC}
-\toprule
- & & \multicolumn{5}{c}{\textbf{Coverage of the 90\% interval}} & \multicolumn{5}{c}{\textbf{Interval score}}\\
-\textbf{Scen.} & $\bm T$ & AR-N & AR-LSN & TVAR-N & 2S & Joint & AR-N & AR-LSN & TVAR-N & 2S & Joint\\
-\midrule
-S0 & 512 & 0.947 & \textbf{0.898} & 0.918 & 0.966 & 0.898 & 11.06 & \textbf{8.99} & 11.68 & 17.85 & 8.99 \\
-S0 & 1024 & 0.946 & \textbf{0.897} & 0.916 & 0.981 & 0.897 & 12.67 & \textbf{10.04} & 13.30 & 22.36 & 10.04 \\
-S0 & 2048 & 0.948 & \textbf{0.899} & 0.942 & 0.984 & 0.899 & 12.01 & \textbf{9.95} & 12.52 & 16.04 & 9.95 \\
-S0 & 4096 & 0.949 & \textbf{0.900} & 0.944 & 0.992 & 0.900 & 12.77 & \textbf{10.44} & 13.19 & 21.28 & 10.44 \\
-\midrule
-S1 & 512 & \textbf{0.916} & 0.955 & 0.921 & 0.981 & 0.929 & 15.23 & 40.95 & 13.65 & 19.07 & \textbf{11.22} \\
-S1 & 1024 & \textbf{0.926} & 0.998 & 0.936 & 0.993 & 0.939 & 14.81 & 56.97 & 12.59 & 22.05 & \textbf{10.63} \\
-S1 & 2048 & \textbf{0.926} & 1.000 & 0.945 & 0.992 & 0.943 & 15.02 & 105.20 & 12.82 & 18.35 & \textbf{10.49} \\
-S1 & 4096 & \textbf{0.922} & 1.000 & 0.943 & 0.995 & 0.937 & 15.31 & 148.16 & 12.78 & 23.77 & \textbf{10.60} \\
-\midrule
-S2 & 512 & \textbf{0.891} & 0.962 & 0.936 & 0.984 & 0.879 & 14.41 & 49.24 & 12.80 & 21.23 & \textbf{10.56} \\
-S2 & 1024 & \textbf{0.897} & 0.968 & 0.939 & 0.995 & 0.891 & 15.07 & 48.69 & 12.56 & 24.39 & \textbf{10.29} \\
-S2 & 2048 & \textbf{0.899} & 0.987 & 0.948 & 0.991 & 0.905 & 14.90 & 61.22 & 12.26 & 18.39 & \textbf{10.15} \\
-S2 & 4096 & 0.893 & 0.995 & 0.942 & 0.995 & \textbf{0.897} & 15.51 & 75.39 & 12.78 & 21.99 & \textbf{10.41} \\
-\midrule
-S3 & 512 & 0.932 & 0.996 & 0.926 & 0.980 & \textbf{0.880} & 25.07 & 509.47 & 12.97 & 22.18 & \textbf{11.55} \\
-S3 & 1024 & 0.941 & 0.997 & 0.940 & 0.990 & \textbf{0.896} & 24.78 & 574.26 & 12.85 & 22.54 & \textbf{11.66} \\
-S3 & 2048 & 0.944 & 0.999 & 0.948 & 0.992 & \textbf{0.902} & 25.37 & 936.94 & 12.46 & 19.50 & \textbf{10.89} \\
-S3 & 4096 & 0.934 & 1.000 & 0.946 & 0.993 & \textbf{0.910} & 27.57 & 1328.64 & 12.96 & 21.46 & \textbf{11.03} \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{figure}[H]
-\begin{adjustwidth}{-\extralength}{0cm}
-\centering
-\includegraphics[width=15cm]{figures/fig_forecast_P1.pdf}
-\end{adjustwidth}
-\caption{Median interval score (top, logarithmic scale) and coverage of the 90\% prediction interval (bottom) of the five competing models against $T$, innovation set P1. The dashed line marks the nominal level.\label{fig:forecast}}
-\end{figure}
-
-\subsection{Summary of the simulation evidence}\label{subsec:mcsummary}
 \begin{itemize}
-\item The joint sieve MLE selects the constant-coefficient model when the coefficients are constant, and is then more efficient than ordinary least squares. When the coefficients vary, the classical AR($p$) estimator is inconsistent, while the joint MLE is consistent and is the most precise estimator for steep transitions (S2) and for smooth coefficients in moderate samples (S1, $T\le1024$).
-\item Estimating the wavelet coefficients and the innovation law jointly removes the breakdown of the two-step approach for heavy tails: under P3 the joint MLE recovers $(\mu,\omega,\alpha)$ and gives the best predictive intervals in every scenario. It also reduces the bias of $\hat\alpha$ under moderate skewness.
-\item The weak identification of $(\mu,\alpha)$ persists in moderate samples. When the innovation mass is concentrated near the threshold (P2), the joint MLE can converge to a spurious mode unless the sieve approximation is accurate.
-\item For prediction, the joint TVAR-LSN model gives the best interval score in 39 of the 48 cells (counting ties with AR-LSN in S0). The exceptions are the smooth scenario S1 under P1 ($T\le2048$) and P2, and one cell each of S2 and S3 under P2.
+\item \emph{Scale.} Under P1 and P3 the scale is estimated with negligible bias in every scenario (median $\hat\omega$ between $0.49$ and $0.51$ under P1 and between $1.00$ and $1.02$ under P3), and its RMSE is close to that of the oracle ($0.01$--$0.03$ under P1).
+\item \emph{Location and shape.} With constant coefficients (S0), the joint estimates of $\omega$ and $\alpha$ are close to those of the oracle, which observes the innovations, under all three laws, and $\hat\mu$ has a somewhat larger RMSE. When the coefficients vary, the location and shape are weakly identified along the ridge of Remark~\ref{rem:ridge}: under P1 the median $\hat\mu$ lies between $0.62$ and $0.93$ and the median $\hat\alpha$ between $1.13$ and $1.95$, both below the true values. With the Haar basis these biases persist at $T=2048$; with the D8 basis they are smaller at $T=2048$ (median $\hat\mu=0.93$ and $\hat\alpha=1.78$ in S1, and $0.87$ and $1.94$ in S2). Under the heavy-tailed law P3, the medians of $\hat\mu$ lie between $0.98$ and $1.10$ in all scenarios and those of $\hat\alpha$ approach the true value as $T$ grows ($1.75$--$2.02$ at $T=2048$); this is the case in which the efficiency gain of the joint likelihood is largest.
+\item \emph{Mass near the threshold (P2).} This law is the most demanding. With constant coefficients the estimates are close to the oracle. With time-varying coefficients, however, the estimator converges in most replications (71--98\%, depending on the scenario, basis and sample size) to a spurious local maximum with $\hat\omega\approx0.25$ and $\hat\alpha\approx0.45$, with both bases and at every $T$ considered. With $\alpha=-2$ most of the innovations lie very close to the threshold, so the small error of the sieve approximation of $\phi_i$ is enough to move residuals across it and to change the shape of the fitted law. The same mechanism explains the larger MISE under P2 in Table~\ref{tab:mise}.
 \end{itemize}
 
+\begin{table}[H]
+\caption{Innovation law: median (RMSE) of $(\hat\mu,\hat\omega,\hat\alpha)$ for the joint wavelet sieve MLE with the Haar and D8 bases. True values: $\mu=1$; $(\omega,\alpha)=(0.5,2)$ in P1, $(0.5,-2)$ in P2 and $(1,2)$ in P3; $R=100$.\label{tab:params}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\begin{tabularx}{\fulllength}{ccc CCC CCC}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{Haar}} & \multicolumn{3}{c}{\textbf{D8}}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+\textbf{Law} & \textbf{Scen.} & $\bm T$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
+\midrule
+P1 & S0 & 512 & 1.12 (0.36) & 0.51 (0.03) & 1.72 (1.27) & 1.12 (0.36) & 0.51 (0.03) & 1.72 (1.27) \\
+ &  & 1024 & 1.09 (0.29) & 0.50 (0.02) & 1.88 (1.15) & 1.09 (0.29) & 0.50 (0.02) & 1.88 (1.15) \\
+ &  & 2048 & 1.02 (0.17) & 0.50 (0.01) & 1.99 (0.69) & 1.02 (0.17) & 0.50 (0.01) & 1.99 (0.69) \\
+\cmidrule{2-9}
+ & S1 & 512 & 0.81 (0.33) & 0.49 (0.03) & 1.48 (0.95) & 0.86 (0.20) & 0.49 (0.02) & 1.45 (0.73) \\
+ &  & 1024 & 0.80 (0.23) & 0.49 (0.02) & 1.40 (0.75) & 0.89 (0.16) & 0.50 (0.02) & 1.47 (0.65) \\
+ &  & 2048 & 0.84 (0.18) & 0.50 (0.01) & 1.33 (0.67) & 0.93 (0.10) & 0.50 (0.01) & 1.78 (0.37) \\
+\cmidrule{2-9}
+ & S2 & 512 & 0.62 (0.45) & 0.50 (0.03) & 1.13 (0.93) & 0.70 (0.37) & 0.51 (0.03) & 1.24 (0.97) \\
+ &  & 1024 & 0.87 (0.16) & 0.50 (0.02) & 1.75 (0.53) & 0.88 (0.19) & 0.51 (0.02) & 1.95 (0.63) \\
+ &  & 2048 & 0.89 (0.13) & 0.50 (0.01) & 1.65 (0.43) & 0.87 (0.15) & 0.51 (0.01) & 1.94 (0.40) \\
+\midrule
+P2 & S0 & 512 & 1.09 (0.28) & 0.50 (0.12) & -2.10 (0.99) & 1.09 (0.29) & 0.50 (0.12) & -2.10 (0.99) \\
+ &  & 1024 & 1.05 (0.18) & 0.50 (0.08) & -1.98 (0.64) & 1.05 (0.18) & 0.50 (0.08) & -1.98 (0.64) \\
+ &  & 2048 & 1.00 (0.15) & 0.50 (0.04) & -2.01 (0.35) & 1.00 (0.15) & 0.50 (0.04) & -2.01 (0.35) \\
+\cmidrule{2-9}
+ & S1 & 512 & -0.41 (1.34) & 0.27 (0.25) & 0.48 (2.46) & 0.28 (0.71) & 0.25 (0.24) & 0.45 (2.36) \\
+ &  & 1024 & 0.19 (0.78) & 0.25 (0.23) & 0.44 (2.22) & 0.24 (0.75) & 0.25 (0.24) & 0.47 (2.41) \\
+ &  & 2048 & 0.21 (0.68) & 0.25 (0.21) & 0.45 (2.08) & 0.46 (0.54) & 0.24 (0.25) & 0.46 (2.42) \\
+\cmidrule{2-9}
+ & S2 & 512 & -0.40 (1.40) & 0.27 (0.23) & 0.51 (2.47) & -0.25 (1.24) & 0.26 (0.23) & 0.49 (2.41) \\
+ &  & 1024 & 0.37 (0.92) & 0.26 (0.23) & 0.45 (2.27) & 0.30 (0.84) & 0.25 (0.24) & 0.46 (2.37) \\
+ &  & 2048 & 0.34 (0.64) & 0.25 (0.24) & 0.44 (2.34) & 0.28 (0.72) & 0.25 (0.25) & 0.46 (2.43) \\
+\midrule
+P3 & S0 & 512 & 1.05 (0.21) & 1.00 (0.03) & 1.91 (0.90) & 1.05 (0.21) & 1.00 (0.03) & 1.91 (0.90) \\
+ &  & 1024 & 0.99 (0.12) & 1.00 (0.02) & 2.09 (0.50) & 0.99 (0.12) & 1.00 (0.02) & 2.09 (0.50) \\
+ &  & 2048 & 1.01 (0.11) & 1.00 (0.02) & 2.02 (0.46) & 1.01 (0.11) & 1.00 (0.02) & 2.02 (0.46) \\
+\cmidrule{2-9}
+ & S1 & 512 & 0.99 (0.24) & 1.01 (0.05) & 1.22 (1.29) & 1.08 (0.20) & 1.02 (0.04) & 1.48 (1.11) \\
+ &  & 1024 & 1.01 (0.12) & 1.01 (0.03) & 1.61 (0.55) & 1.10 (0.18) & 1.02 (0.03) & 1.73 (0.74) \\
+ &  & 2048 & 1.02 (0.09) & 1.02 (0.02) & 1.76 (0.35) & 1.06 (0.13) & 1.01 (0.02) & 1.78 (0.53) \\
+\cmidrule{2-9}
+ & S2 & 512 & 0.98 (0.20) & 1.02 (0.04) & 1.45 (1.05) & 1.05 (0.18) & 1.02 (0.04) & 1.52 (0.73) \\
+ &  & 1024 & 1.04 (0.17) & 1.00 (0.03) & 1.50 (0.79) & 1.03 (0.16) & 1.02 (0.03) & 1.67 (0.71) \\
+ &  & 2048 & 1.03 (0.09) & 1.00 (0.02) & 1.75 (0.43) & 1.03 (0.11) & 1.01 (0.02) & 1.79 (0.52) \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
 %% =====================================================================================
-\section{Discussion and Conclusions}\label{sec:conclusions}
+\section{Conclusions}\label{sec:conclusions}
 %% =====================================================================================
 
-\subsection{Summary of contributions}
+We have proposed the TVAR($p$)-LSN model, a locally stationary autoregression with Lipschitz coefficient functions and positive, right-skewed, heavy-tailed innovations, and an estimation method based entirely on maximum likelihood. The coefficient functions are expanded in a wavelet basis whose resolution is chosen by BIC, and the wavelet coefficients and the parameters of the LSN law are estimated jointly. Although the likelihood is unbounded at the threshold, a consistent and asymptotically normal local maximiser exists for every fixed resolution, the BIC selects the true resolution with probability tending to one, and every wavelet coefficient is estimated more efficiently than by the least-squares approach of~\cite{DNvS1999,Sato2007,Catano2021}.
 
-We have proposed the TVAR($p$)-LSN model, a locally stationary autoregression with Lipschitz coefficient functions and positive, right-skewed, heavy-tailed innovations, and we estimate it entirely by maximum likelihood. The wavelet coefficients of the coefficient functions and the parameters of the innovation law are estimated jointly on a wavelet sieve whose resolution is chosen by BIC.
-\begin{itemize}
-\item The LSN law has finite moments of every real order but no moment generating function, its cumulants violate the Cram\'er-type condition behind the theory of nonlinear wavelet TVAR estimators (Lemma~\ref{lem:cumulants}), and it is moment-indeterminate for every $\omega>0$ (Proposition~\ref{prop:lsn}). Likelihood-based inference is therefore the natural route.
-\item The likelihood is unbounded at the threshold (Proposition~\ref{prop:unbounded}), but for a fixed resolution a unique interior local maximiser exists in a shrinking neighbourhood of the truth and is asymptotically normal (Theorems~\ref{thm:oracle} and~\ref{thm:joint}). The Fisher information is non-singular at every $\alpha$ (Proposition~\ref{prop:fisher}), the BIC is consistent for the resolution (Proposition~\ref{prop:bic}), and the MLE of every wavelet coefficient is more efficient than least squares by the factor $\sigma^2i_{\mu\mu}>1$ (Proposition~\ref{prop:efficiency}).
-\item For the two-step benchmark we derived the first-order variance and the second-order bias (Propositions~\ref{prop:twostep} and~\ref{prop:bias}). This explains why that approach fails for heavy tails.
-\end{itemize}
+The simulation study supports the method. The procedure selects the constant-coefficient AR(2)-LSN model when the coefficients are constant, and it is then more precise than least squares. When the coefficients vary, the classical AR(2) model is inconsistent, whereas the joint estimator recovers smooth and abrupt coefficient functions with an error that decreases with the sample size. The scale of the innovation law is estimated with negligible bias, and the heavy-tailed case is handled particularly well. In our design the periodised Haar basis was more accurate than the periodised D8 basis, because of the boundary distortions of the latter.
 
-\subsection{Discussion of the findings and limitations}
+Two limitations remain. First, the location and shape of the LSN law are weakly identified in moderate samples, so we recommend reporting the intercept $c=\mu+m_1(\omega,\alpha)$ and the scale, which are well identified, together with $(\hat\mu,\hat\alpha)$. Second, when the innovation mass is concentrated close to the threshold ($\alpha<0$), the sieve approximation error can drive the likelihood to a spurious local maximum.
 
-The Monte Carlo study supports the joint likelihood approach. It nests the classical AR($p$)-LSN model and selects it when appropriate. It improves the estimation of the coefficient functions when they vary, and it delivers the best predictive intervals in most cells. Its largest gains appear exactly where least squares is weakest, namely heavy right tails. A classical AR($p$) model is inconsistent for time-varying coefficients and gives miscalibrated intervals. A constant-coefficient AR model with LSN innovations is worse than a Gaussian one when the dynamics change, because the neglected variation contaminates the fitted innovation law.
-
-Three limitations remain. First, $\mu$ and $\alpha$ are weakly identified along a ridge of the likelihood in moderate samples, even when the innovations are observed, and the Wald intervals for them under-cover. Second, when the innovation mass is concentrated near the threshold ($\alpha<0$), small sieve approximation errors can drive the likelihood to a spurious mode. Third, the Haar sieve selected by BIC is coarser than necessary for smooth coefficient functions. For practitioners we recommend reporting $\hat\omega$, $\hat c=\hat\mu+m_1(\hat\omega,\hat\alpha)$, the selected resolution and the profile likelihood of $\mu$ together with $(\hat\mu,\hat\alpha)$. We also recommend comparing the fit with the two-step estimator, whose disagreement with the joint MLE signals one of these situations.
-
-\subsection{Directions for future research}
-
-Several extensions are natural:
-\begin{enumerate}
-\item smoother sieves (Daubechies or boundary-corrected wavelets~\cite{CDV1993}) and resolution-dependent sieves for each $\phi_i$, which would combine the efficiency of joint ML with the better approximation of smooth coefficients;
-\item penalised likelihood on the detail coefficients, in the spirit of wavelet regularisation, as an alternative to BIC that would keep a fine resolution while controlling the number of effective parameters (Remark~\ref{rem:joint});
-\item a profile-likelihood or Bayesian treatment of the ridge in $(\mu,\alpha)$, with better-calibrated intervals for the location;
-\item the rate of the sieve MLE with data-driven resolution for Lipschitz and Besov coefficient functions;
-\item a time-varying scale $\omega(u)$, and the multivariate and factor versions of~\cite{Sato2007,Catano2021}.
-\end{enumerate}
+Natural extensions include boundary-corrected wavelets~\cite{CDV1993} or a different resolution for each coefficient function, to reduce the approximation error that causes the second limitation; penalised likelihood on the detail coefficients as an alternative to BIC; the rate of the sieve estimator when the resolution grows with $T$; a time-varying scale $\omega(u)$; and the multivariate and factor versions of the model~\cite{Sato2007,Catano2021}.
 
 \vspace{6pt}
 
@@ -676,7 +390,7 @@ Several extensions are natural:
 
 \informedconsent{Not applicable.}
 
-\dataavailability{No new data were created or analysed in this study. The simulation code (repository \texttt{TVAR-p{-}{-}ARMA-LSN-Wavelets}) reproduces every table and figure of Sections~\ref{sec:model}--\ref{sec:mc} and Appendix~\ref{app:tables} and is available at \url{https://github.com/duvancatan/TVAR-p--ARMA-LSN-Wavelets}.}
+\dataavailability{No new data were created or analysed in this study. The simulation code (repository \texttt{TVAR-p{-}{-}ARMA-LSN-Wavelets}) reproduces every table and figure of Section~\ref{sec:mc} and is available at \url{https://github.com/duvancatan/TVAR-p--ARMA-LSN-Wavelets}.}
 
 \acknowledgments{During the preparation of this study, the authors used Claude Opus 5.5 (Anthropic; model identifier \texttt{claude-opus-5-5}, accessed November--December 2026) for the purposes of synthesising the reference literature supplied by the authors, drafting and restructuring the text, proposing and drafting proofs and proof sketches, and writing, testing and documenting the Python simulation code and the scripts that produce the tables and figures. The authors have reviewed and edited the output and take full responsibility for the content of this publication.}
 
@@ -690,9 +404,9 @@ AR & Autoregressive\\
 TVAR & Time-varying autoregressive\\
 SN & Skew-normal\\
 LSN & Logarithmic skew-normal\\
-LS & Least squares\\
+BIC & Bayesian information criterion\\
 ML(E) & Maximum likelihood (estimator)\\
-MPS & Maximum product of spacings\\
+D8 & Daubechies wavelet with eight coefficients\\
 MISE & Mean integrated squared error\\
 RMSE & Root mean squared error
 \end{tabular}}
@@ -705,441 +419,53 @@ RMSE & Root mean squared error
 \section{Proofs}\label{app:proofs}
 %% =====================================================================================
 
-\begin{proof}[Proof of Proposition~\ref{prop:lsn}]
-(i) By~\cite{Henze1986}, $Z=\delta|U_0|+\sqrt{1-\delta^2}U_1\sim\SN(0,1,\alpha)$; exponentiate $\omega Z$. (ii) The moment generating function of $Z\sim\SN(0,1,\alpha)$ is $M_Z(s)=2e^{s^2/2}\Phi(\delta s)$ for all $s\in\R$~\cite{Azzalini1985}. Hence $\E\varepsilon^k=M_Z(k\omega)$. The variance follows from $m_2-m_1^2$. (iii) $\log(1/\varepsilon)=-\omega Z$ and $-Z\sim\SN(0,1,-\alpha)$. (iv) \emph{Heavy tail.} For $s>0$, $\E e^{s\varepsilon}=\int_{\R}\exp\{se^{\omega z}\}\,2\phi(z)\Phi(\alpha z)\,dz$. The integrand tends to $+\infty$ as $z\to\infty$, because $se^{\omega z}$ dominates $\frac12z^2-\log\Phi(\alpha z)\le\frac12(1+\alpha^2)z^2+O(\log z)$ (Lemma~1 of~\cite{LinStoyanov2009}). Hence the integral diverges.
-\emph{Moment indeterminacy.} By the Krein criterion for distributions on $(0,\infty)$~\cite{Stoyanov2000,LinStoyanov2009}, it suffices that $K[g]=\int_0^\infty\frac{-\log g(x^2)}{1+x^2}\,dx<\infty$. From (\ref{eq:lsn-density}),
-\[
--\log g(x^2)=-\log2+\log\omega+2\log x+\frac{(2\log x)^2}{2\omega^2}+\frac12\log(2\pi)-\log\Phi\Big(\frac{2\alpha\log x}{\omega}\Big).
-\]
-By $-\log\Phi(-v)\sim v^2/2$ as $v\to\infty$ (Lemma~1 of~\cite{LinStoyanov2009}) and $-\log\Phi(v)\to0$ as $v\to\infty$, there is $C<\infty$ such that $|\log g(x^2)|\le C\big(1+(\log x)^2\big)$ for all $x>0$. Since $\int_0^\infty|\log x|^r(1+x^2)^{-1}dx<\infty$ for $r=0,1,2$, we get $K[g]<\infty$ for every $\omega>0$ and $\alpha\in\R$, and $\varepsilon$ is moment-indeterminate.\end{proof}
-
-\begin{proof}[Proof of Lemma~\ref{lem:cumulants}]
-Suppose $|\kappa_j|\le C^j(j!)^{1+\gamma}$ for all $j$. By the moment--cumulant formula, $m_n=\sum_{\pi}\prod_{B\in\pi}\kappa_{|B|}$, the sum running over the set partitions $\pi$ of $\{1,\dots,n\}$. Then
-\[
-|m_n|\le C^n\sum_\pi\prod_{B\in\pi}(|B|!)^{1+\gamma}\le C^n(n!)^{\gamma}\sum_\pi\prod_{B\in\pi}|B|!,
-\]
-using $\prod_B|B|!\le n!$. The last sum counts the partitions of $\{1,\dots,n\}$ into linearly ordered blocks and equals the sum of the Lah numbers, $\sum_{j=1}^n\binom{n-1}{j-1}\frac{n!}{j!}\le 2^{n-1}n!$. Hence $|m_n|\le (2C)^n(n!)^{1+\gamma}$ and $\log m_n=O(n\log n)$. On the other hand, by (\ref{eq:moments}) and the Mills-ratio bound $\Phi(-x)\ge\frac{x}{1+x^2}\phi(x)$ for $x>0$, if $\delta<0$,
-\[
-m_n=2e^{n^2\omega^2/2}\Phi(\delta n\omega)\ge\frac{2}{\sqrt{2\pi}}\,\frac{|\delta|n\omega}{1+\delta^2n^2\omega^2}\,e^{n^2\omega^2(1-\delta^2)/2},
-\]
-and $m_n\ge e^{n^2\omega^2/2}$ if $\delta\ge0$. In both cases $\log m_n\ge c\,n^2$ for some $c>0$ and $n$ large, because $1-\delta^2>0$, a contradiction. For the standardised variable, cumulants of order $n\ge2$ are multiplied by $\sigma^{-n}$, which only changes $C$.
-\end{proof}
-
 \begin{proof}[Proof of Theorem~\ref{thm:ls}]
-Under (A1)--(A2) and continuity of the $\phi_i$, Dahlhaus~\cite[Theorem~2.3]{Dahlhaus1996a}, using a result of K\"unsch~\cite{Kunsch1995}, gives the causal representation (i) for the centred recursion with innovations $\eta_t$, which have mean zero and finite variance. The deterministic part solves $\bar c_{t,T}=c+\sum_i\phi_i(t/T)\bar c_{t-i,T}$, and the same exponential stability bound applied to this recursion shows $\bar c_{t,T}=m(t/T)+O(T^{-1})$ uniformly in $t$, using (A1). For (ii), compare the MA($\infty$) coefficients: $|a_{t,T}(j)-a(u,j)|\le K\rho^j(j/T+|t/T-u|)$ by (A1), where $a(u,j)$ are the coefficients of $\tilde x_t(u)$ \cite[Lemma~8.1]{DNvS1999}. Then $\E|x_{t,T}-\tilde x_t(u)|\le|\bar c_{t,T}-m(u)|+\E|\eta_0|\sum_jK\rho^j(j/T+|t/T-u|)$. (iii) is the stationary AR($p$) calculation at fixed $u$. (iv) follows from (i), Minkowski's inequality and $\E|\eta_t|^q<\infty$ (Proposition~\ref{prop:lsn}(ii)). (v) By induction: if $x_{t-i,T}>0$ for $i=1,\dots,p$, then $x_{t,T}\ge\mu+\varepsilon_t>0$. The same bound holds in $L_q$ for every $q\ge1$, with $\E|\eta_0|$ replaced by $(\E|\eta_0|^q)^{1/q}$, by Minkowski's inequality.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:linear} (sketch)]
-Write $\tilde{\bm\vartheta}-\bm\vartheta=(n^{-1}D'D)^{-1}n^{-1}\sum_t\bm d^\circ_t\eta_t$. Since $\bm d^\circ_t$ is $\mathcal F_{t-1}$-measurable and $\eta_t$ is independent of $\mathcal F_{t-1}$ with variance $\sigma^2$, $\{\bm d^\circ_t\eta_t\}$ is a martingale difference array. By Theorem~\ref{thm:ls}(ii) and (iv), $n^{-1}\sum_t\bm d^\circ_t{\bm d^\circ_t}'\pto\Gamma$, which is the Riemann-sum limit of the local second moments, as in~\cite[Theorem~2.7]{Dahlhaus1997} and~\cite{Sato2007}. The Lindeberg condition holds because $\E\|\bm d^\circ_t\eta_t\|^{2+\nu}<\infty$ uniformly. The martingale CLT then gives $n^{-1/2}\sum_t\bm d^\circ_t\eta_t\dto N(\bm0,\sigma^2\Gamma)$. $\Gamma$ is non-singular because the $b_l$ are linearly independent and the local covariance matrices of $(1,\tilde x_{t-1}(u),\dots,\tilde x_{t-p}(u))$ are uniformly positive definite under (A2).
-
-For (ii), let $\bm\theta_{i,J}$ be the coefficients of the $L_2$ projection $\phi_{i,J}$ of $\phi_i$ on $V_J$; under (A1), $\sup_u|\phi_i(u)-\phi_{i,J}(u)|\le C2^{-J}$. Write $a_t=\sum_i(\phi_i-\phi_{i,J})(t/T)x_{t-i,T}$ for the approximation error, so that $\tilde{\bm\vartheta}-\bm\vartheta_J=\Gamma_n^{-1}n^{-1}\sum_t\bm d^\circ_t(\eta_t+a_t)$ with $\Gamma_n=n^{-1}D'D$. For any $\bm v=(v_0,\bm v_1',\dots,\bm v_p')'$, orthonormality of $\bm b$ gives $\int_0^1\E[(\bm v'\tilde{\bm d}(u))^2]du\ge\lambda\|\bm v\|^2$, where $\lambda>0$ is a uniform lower bound of the eigenvalues of the local covariance matrices. Similarly $\le\Lambda\|\bm v\|^2$. Since $\E\|\bm d^\circ_t\|^2\le C\Delta$ (because $\sum_l b_l(u)^2\le C\Delta$ for compactly supported wavelets), a matrix LLN gives $\|\Gamma_n-\Gamma\|=O_p(\Delta/\sqrt n)=o_p(1)$ when $\Delta^2/n\to0$~\cite{Newey1997}. Then $\E\|n^{-1}\sum_t\bm d^\circ_t\eta_t\|^2=\sigma^2\E\|\bm d^\circ_t\|^2/n=O(\Delta/n)$, and $\|n^{-1}\sum_t\bm d^\circ_t a_t\|\le\Lambda^{1/2}(n^{-1}\sum_ta_t^2)^{1/2}(1+o_p(1))=O_p(2^{-J})$. Hence $\|\tilde{\bm\vartheta}-\bm\vartheta_J\|^2=O_p(\Delta/n+2^{-2J})$, and by Parseval $\|\tilde\phi_i-\phi_i\|_{L_2}^2\le2\|\tilde{\bm\theta}_i-\bm\theta_{i,J}\|^2+2\|\phi_{i,J}-\phi_i\|_{L_2}^2=O_p(2^J/T+2^{-2J})$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:unbounded}]
-Take $\alpha=0$, put $y=r_{(1)}-\mu\downarrow0$, $L=-\log y\to\infty$, and $\omega=L$. For the smallest residual, $z=\log y/\omega=-1$ and its contribution is $\log 2-\log L+L+\log\phi(-1)+\log\frac12=L-\log L+O(1)$. For any other residual, $y_t=r_t-\mu\to r_t-r_{(1)}>0$, so $z_t=\log y_t/L\to0$ and the contribution is $-\log L+O(1)$. Hence $\ell_n=L-n\log L+O(1)\to+\infty$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:fisher}]
-\emph{Finiteness.} $W(x)\le C(1+|x|)$ for all $x$ and $W(x)\to0$ as $x\to\infty$. Every entry of $\bm s\bm s'$ is bounded by a polynomial in $|z|$ times $1$, $y^{-1}$ or $y^{-2}$. Since $z$ is $\SN$-distributed with Gaussian tails and $\E[y^{-2}|z|^q]\le(\E y^{-4})^{1/2}(\E|z|^{2q})^{1/2}<\infty$ by Proposition~\ref{prop:lsn}(iii), $\mathcal I$ is finite. $\E\bm s=\bm 0$ follows by differentiating $\int g=1$ under the integral sign; this is allowed because $g(e)\to0$ faster than any power of $e$ as $e\downarrow0$, so the moving lower limit contributes no boundary term.
-
-\emph{Positive definiteness.} Suppose $a_1s_\mu+a_2s_\omega+a_3s_\alpha=0$ almost surely, that is, for all $z\in\R$ with $y=e^{\omega z}$:
-\[
-a_1e^{-\omega z}\Big[1+\frac{z-\alpha W(\alpha z)}{\omega}\Big]+\frac{a_2}{\omega}\big[z^2-1-\alpha zW(\alpha z)\big]+a_3zW(\alpha z)=0.
-\]
-As $z\to-\infty$ the first term grows like $e^{\omega|z|}$ times a polynomial, while the others grow at most polynomially (since $W(\alpha z)\le C(1+|\alpha z|)$). Hence $a_1=0$. If $\alpha>0$, let $z\to+\infty$: $W(\alpha z)\to0$ exponentially fast, so $a_2(z^2-1)/\omega\to0$, which forces $a_2=0$, and then $a_3zW(\alpha z)\equiv0$ forces $a_3=0$. If $\alpha<0$, let $z\to-\infty$ instead, where $\alpha z\to+\infty$, with the same conclusion. If $\alpha=0$, $W\equiv\sqrt{2/\pi}$ and $a_2(z^2-1)/\omega+a_3\sqrt{2/\pi}\,z\equiv0$ gives $a_2=a_3=0$. So $\bm a'\mathcal I\bm a=\E(\bm a'\bm s)^2>0$ for $\bm a\neq\bm 0$.
-\end{proof}
-
-\begin{proof}[Proof of Lemma~\ref{lem:separation}]
-Since $2\phi(z)\Phi(\alpha z)\le2\phi(z)$, $\Pr(\varepsilon\le x)=\Pr(Z\le\log x/\omega)\le2\Phi(\log x/\omega)$. Apply the union bound with $x=n^{-c}$ and use $\Phi(-v)\le e^{-v^2/2}$ for $v\ge0$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:oracle}]
-Let $A_n=\{\min_t\varepsilon_t>2n^{-1/4}\}$. By Lemma~\ref{lem:separation} with $c=1/8$ (applied to $2n^{-1/4}\le n^{-1/8}$ for $n\ge2^8$), $\Pr(A_n)\to1$. On $A_n$, for $\bm\xi\in B_n$ we have $|\mu-\mu_0|\le n^{-1/4}\le\varepsilon_t/2$, hence $y_t=\varepsilon_t+\mu_0-\mu\in[\varepsilon_t/2,\,3\varepsilon_t/2]$ and $|\log y_t-\log\varepsilon_t|\le\log2$. Every third-order partial derivative of $\log g(y;\omega,\alpha)$ is a polynomial in $y^{-1}$, $z$, $\omega^{-1}$ and the derivatives of $\log\Phi$, which are bounded by $C(1+|x|)^3$. Hence on $A_n$
-\[
-\sup_{\bm\xi\in B_n}\big|\partial^3\ell_n(\bm\xi)\big|\le\sum_tM(\varepsilon_t),\qquad M(\varepsilon)=C\big(1+\varepsilon^{-3}\big)\big(1+|\log\varepsilon|\big)^{6},
-\]
-and $\E M(\varepsilon)<\infty$ by Proposition~\ref{prop:lsn}(ii)--(iii). Let $S_n=\sum_t\bm s_t(\bm\xi_0)$ and $H_n=\sum_t\partial^2\log g_t(\bm\xi_0)$. By the CLT and Proposition~\ref{prop:fisher}, $S_n=O_p(\sqrt n)$ and $n^{-1/2}S_n\dto N(\bm0,\mathcal I)$. By the LLN and the information identity $\E[-\partial^2\log g]=\mathcal I$, $n^{-1}H_n\pto-\mathcal I$. The identity holds because $g$ and all its derivatives vanish at the threshold faster than any power, so differentiation under the integral sign produces no boundary terms. For $\bm h=\bm\xi-\bm\xi_0$ with $\|\bm h\|=n^{-1/4}$, Taylor's theorem gives
-\[
-\begin{aligned}
-\ell_n(\bm\xi)-\ell_n(\bm\xi_0)&=\bm h'S_n+\tfrac12\bm h'H_n\bm h+O_p\big(n\|\bm h\|^3\big)\\
-&\le O_p(n^{1/4})-\tfrac12\lambda_{\min}(\mathcal I)\,n^{1/2}(1+o_p(1))+O_p(n^{1/4}),
-\end{aligned}
-\]
-which is negative with probability tending to one. By continuity of $\ell_n$ on the compact set $B_n$, a maximiser exists in the interior of $B_n$ with probability tending to one. The Hessian on $B_n$ equals $H_n+O_p(n\cdot n^{-1/4})=-n\mathcal I(1+o_p(1))$, so $\ell_n$ is strictly concave on $B_n$ and the maximiser is unique. Finally, $0=\nabla\ell_n(\hat{\bm\xi})=S_n+H_n(\hat{\bm\xi}-\bm\xi_0)+O_p(n\|\hat{\bm\xi}-\bm\xi_0\|^2)$ gives first $\hat{\bm\xi}-\bm\xi_0=O_p(n^{-1/2})$ and then $\sqrt n(\hat{\bm\xi}-\bm\xi_0)=\mathcal I^{-1}n^{-1/2}S_n+o_p(1)\dto N(\bm0,\mathcal I^{-1})$.
+Under (A1)--(A2), Dahlhaus~\cite[Theorem~2.3]{Dahlhaus1996a}, using a result of K\"unsch~\cite{Kunsch1995}, gives the causal representation (i) for the centred recursion driven by $\eta_t$, which has mean zero and finite variance. The deterministic part solves $\bar c_{t,T}=c+\sum_i\phi_i(t/T)\bar c_{t-i,T}$, and the same exponential stability bound applied to this recursion gives $\bar c_{t,T}=m(t/T)+O(T^{-1})$ uniformly in $t$, by (A1). For (ii), the MA($\infty$) coefficients satisfy $|a_{t,T}(j)-a(u,j)|\le K\rho^j(j/T+|t/T-u|)$ by (A1), where $a(u,j)$ are the coefficients of $\tilde x_t(u)$~\cite[Lemma~8.1]{DNvS1999}. Hence $\E|x_{t,T}-\tilde x_t(u)|\le|\bar c_{t,T}-m(u)|+\E|\eta_0|\sum_jK\rho^j(j/T+|t/T-u|)$. Part (iii) is the stationary AR($p$) calculation at fixed $u$. Part (iv) follows from (i), Minkowski's inequality and $\E|\eta_t|^q<\infty$, which holds by (\ref{eq:moments}). For (v), if $x_{t-i,T}>0$ for $i=1,\dots,p$, then $x_{t,T}\ge\mu+\varepsilon_t>0$, and the claim follows by induction.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:joint}]
-Write $\bm h=\bm\psi-\bm\psi_0=(\bm h_\theta',h_\mu,h_\omega,h_\alpha)'$. Then $y_t(\bm\psi)=\varepsilon_t-h_\mu-\bm d_t'\bm h_\theta$. By Theorem~\ref{thm:ls}(iv) with $q=16$ and Markov's inequality, $\max_t\|\bm d_t\|\le C\Delta^{1/2}\max_t\max_i|x_{t-i,T}|=O_p(n^{1/16})$. Hence $\sup_{\bm\psi\in B_n}\max_t|h_\mu+\bm d_t'\bm h_\theta|=O_p(n^{-1/4+1/16})=o_p(n^{-1/8})$. Let $A_n=\{\min_t\varepsilon_t>n^{-1/8}\}\cap\{\sup_{B_n}\max_t|h_\mu+\bm d_t'\bm h_\theta|\le\frac12n^{-1/8}\}$. By Lemma~\ref{lem:separation} with $c=1/8$, $\Pr(A_n)\to1$, and on $A_n$ every $y_t(\bm\psi)$ with $\bm\psi\in B_n$ lies in $[\varepsilon_t/2,3\varepsilon_t/2]$. The third derivatives of $\log g_t$ with respect to $\bm\psi$ are those with respect to $\bm\xi$ multiplied by at most three factors of $\|\bm d_t\|$. They are therefore dominated by $M(\varepsilon_t)(1+\|\bm d_t\|)^3$, where $M$ is the integrable function of the proof of Theorem~\ref{thm:oracle}. Since $\varepsilon_t$ is independent of $\bm d_t$ and both have all moments, $n^{-1}\sum_tM(\varepsilon_t)(1+\|\bm d_t\|)^3=O_p(1)$. The score $\sum_tA_t\bm s_t$ is a martingale difference sum: $\bm s_t$ depends on $\varepsilon_t$ only, $A_t$ is $\mathcal F_{t-1}$-measurable and $\E\bm s_t=\bm0$. Its conditional covariance is $\sum_tA_t\mathcal I(\bm\xi_0)A_t'$. By the local-stationarity LLN used in the proof of Proposition~\ref{prop:linear}, $n^{-1}\sum_tA_t\mathcal I A_t'\pto\mathcal J$, and the martingale CLT gives $n^{-1/2}\sum_tA_t\bm s_t\dto N(\bm0,\mathcal J)$. Likewise $n^{-1}\nabla^2\ell_n(\bm\psi_0)\pto-\mathcal J$ by the information identity of Theorem~\ref{thm:oracle}. $\mathcal J$ is positive definite: for $\bm v=(\bm v_\theta',\bm v_\xi')'\neq\bm0$, $\bm v'\mathcal J\bm v=\int_0^1\E[(\bm a(u)'\bm s)^2]du$ with $\bm a(u)=(\tilde{\bm d}(u)'\bm v_\theta+v_\mu,v_\omega,v_\alpha)'$, which is positive by Proposition~\ref{prop:fisher} unless $\bm a(u)=\bm0$ almost surely, which is excluded by the non-degeneracy of $\tilde{\bm d}(u)$ under (A2). The remainder of the argument (negative boundary values on $B_n$, strict concavity, score expansion) is identical to the proof of Theorem~\ref{thm:oracle}, with $\lambda_{\min}(\mathcal I)$ replaced by $\lambda_{\min}(\mathcal J)$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:efficiency}]
-By Theorem~\ref{thm:joint}, the asymptotic covariance of $\sqrt n\,\hat{\bm\theta}$ is the $\bm\theta$-block of $\mathcal J^{-1}$, i.e. the inverse of the Schur complement $i_{\mu\mu}\Gamma_*-\bar{\bm d}_*\mathcal I_{1\cdot}\mathcal I^{-1}\mathcal I_{\cdot1}\bar{\bm d}_*'$. Since $\mathcal I^{-1}\mathcal I_{\cdot1}=\bm e_1$, we have $\mathcal I_{1\cdot}\mathcal I^{-1}\mathcal I_{\cdot1}=i_{\mu\mu}$, and the Schur complement equals $i_{\mu\mu}(\Gamma_*-\bar{\bm d}_*\bar{\bm d}_*')$. By Proposition~\ref{prop:linear}(i), the asymptotic covariance of $\sqrt n\,\tilde{\bm\theta}$ is the $\bm\theta$-block of $\sigma^2\Gamma^{-1}$, with $\Gamma=\begin{pmatrix}1&\bar{\bm d}_*'\\ \bar{\bm d}_*&\Gamma_*\end{pmatrix}$, i.e. $\sigma^2(\Gamma_*-\bar{\bm d}_*\bar{\bm d}_*')^{-1}$. The ratio is $\sigma^2i_{\mu\mu}$. Finally, $i_{\mu\mu}$ is the Fisher information of the location family $\{g(\cdot-\mu)\}$, so $i_{\mu\mu}\ge1/\sigma^2$ by the Cram\'er--Rao inequality applied to the sample mean. Equality would require the location score $s_\mu$ to be an affine function of $\varepsilon$, which characterises the Gaussian law; by (\ref{eq:score}) $s_\mu$ is not affine in $\varepsilon$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:bic} (sketch)]
-\emph{Underfitting.} For $J<J_0$, some $\phi_i\notin V_J$, so the sieve model at resolution $J$ is misspecified. By the LLN, $n^{-1}\{\ell_n(\hat{\bm\psi}_{J_0})-\ell_n(\hat{\bm\psi}_J)\}$ converges to a Kullback--Leibler divergence $\delta_J>0$ between the true conditional law and the closest member of the resolution-$J$ model. The BIC penalty difference is $O(\log n)=o(n)$, so $\Pr(\mathrm{BIC}(J)>\mathrm{BIC}(J_0))\to1$.
-\emph{Overfitting.} For $J_0<J\le J_{\max}$ the models are nested and correctly specified. By Theorem~\ref{thm:joint} and the usual expansion, $2\{\ell_n(\hat{\bm\psi}_J)-\ell_n(\hat{\bm\psi}_{J_0})\}\dto\chi^2_{p(2^J-2^{J_0})}$, which is $O_p(1)$, while the penalty difference $p(2^J-2^{J_0})\log n\to\infty$. Since $J_{\max}$ is fixed and finitely many $J$ are compared, $\Pr(\hat J=J_0)\to1$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:twostep} (sketch)]
-Let $S_n(\bm\xi,\bm\theta)=n^{-1}\sum_t\bm s(r_t(\bm\theta)-\mu;\omega,\alpha)$ with $r_t(\bm\theta)=x_{t,T}-\bm d_t'\bm\theta$. A Taylor expansion around $(\bm\xi_0,\bm\theta_0)$ gives
+\emph{Step 1: part (i).} Write $y=\varepsilon$ and $z=\log y/\omega\sim\SN(0,1,\alpha)$. Since $W(x)\le C(1+|x|)$ for all $x$, every entry of $\bm s\bm s'$ is bounded by a polynomial in $|z|$ times $1$, $y^{-1}$ or $y^{-2}$. As $z$ has Gaussian tails and $\E[y^{-2}|z|^q]\le(\E y^{-4})^{1/2}(\E|z|^{2q})^{1/2}<\infty$, because $1/\varepsilon\sim\LSN(0,\omega,-\alpha)$ has finite moments by (\ref{eq:moments}), $\mathcal I(\bm\xi)$ is finite. The identity $\E\bm s=\bm0$ follows by differentiating $\int g=1$ under the integral sign, which is allowed because $g(e)$ and its derivatives vanish faster than any power of $e$ as $e\downarrow0$, so the moving lower limit contributes no boundary term. For positive definiteness, suppose $a_1s_\mu+a_2s_\omega+a_3s_\alpha=0$ almost surely, that is, for all $z\in\R$,
 \[
-0=S_n(\hat{\bm\xi},\tilde{\bm\theta})=S_n(\bm\xi_0,\bm\theta_0)-\mathcal I(\hat{\bm\xi}-\bm\xi_0)+n^{-1}\sum_t\partial_r\bm s_t\,\big(-\bm d_t'(\tilde{\bm\theta}-\bm\theta_0)\big)+o_p(n^{-1/2}).
+a_1e^{-\omega z}\Big[1+\frac{z-\alpha W(\alpha z)}{\omega}\Big]+\frac{a_2}{\omega}\big[z^2-1-\alpha zW(\alpha z)\big]+a_3zW(\alpha z)=0.
 \]
-Because $\bm s$ depends on $(r,\mu)$ only through $r-\mu$, $\partial_r\bm s=-\partial_\mu\bm s$ and $\E[\partial_r\bm s_t]=\mathcal I_{\cdot\mu}$, the first column of $\mathcal I$. Since $\varepsilon_t$ is independent of $\bm d^\circ_t$, the law of large numbers gives
-$n^{-1}\sum_t\partial_r\bm s_t\bm d_t'=\mathcal I_{\cdot\mu}\bar{\bm d}_*'+o_p(1)$. Hence
-$\sqrt n(\hat{\bm\xi}-\bm\xi_0)=\mathcal I^{-1}\sqrt nS_n-\mathcal I^{-1}\mathcal I_{\cdot\mu}\,A_n+o_p(1)$ with $A_n=\bar{\bm d}_*'\sqrt n(\tilde{\bm\theta}-\bm\theta_0)$, and $\mathcal I^{-1}\mathcal I_{\cdot\mu}=\bm e_1$. By Proposition~\ref{prop:linear}, $\Var(A_n)\to v_a$. For the covariance, $\sqrt n(\tilde{\bm\vartheta}-\bm\vartheta_0)=\Gamma^{-1}n^{-1/2}\sum_t\bm d^\circ_t\eta_t+o_p(1)$, and $\E[\bm s_t\eta_t]=\nabla_{\bm\xi}\E_{\bm\xi}[r_t]=:\bm g$ with $\bm d^\circ_t$ independent of $(\bm s_t,\eta_t)$, so
-$\Cov(\sqrt n(\tilde{\bm\vartheta}-\bm\vartheta_0),\sqrt nS_n)\to\Gamma^{-1}\bar{\bm d}\,\bm g'$ with $\bar{\bm d}=(1,\bar{\bm d}_*')'$. Since the first column of $\Gamma$ is $\bar{\bm d}$ (the intercept regressor is constant), $\Gamma^{-1}\bar{\bm d}=\bm e_1^{(k)}$, whose non-intercept block is zero. Thus $A_n$ and $\sqrt nS_n$ are asymptotically uncorrelated, and the joint asymptotic normality of the two martingale sums gives (\ref{eq:twostep-cov}).
+As $z\to-\infty$ the first term grows like $e^{\omega|z|}$ times a polynomial and the others grow at most polynomially, so $a_1=0$. If $\alpha>0$, let $z\to+\infty$: $W(\alpha z)\to0$ exponentially fast, which forces $a_2=0$ and then $a_3=0$. If $\alpha<0$, let $z\to-\infty$ instead. If $\alpha=0$, $W\equiv\sqrt{2/\pi}$ and $a_2(z^2-1)/\omega+a_3\sqrt{2/\pi}\,z\equiv0$ gives $a_2=a_3=0$. Hence $\bm a'\mathcal I\bm a=\E(\bm a'\bm s)^2>0$ for every $\bm a\neq\bm0$.
+
+\emph{Step 2: separation from the threshold.} Since $2\phi(z)\Phi(\alpha z)\le2\phi(z)$, $\Pr(\varepsilon\le x)\le2\Phi(\log x/\omega)$. By the union bound and $\Phi(-v)\le e^{-v^2/2}$ for $v\ge0$, for every $c>0$,
+\[
+\Pr\Big(\min_{t\le n}\varepsilon_t\le n^{-c}\Big)\le2n\,\Phi\Big(-\frac{c\log n}{\omega}\Big)\le2\exp\Big(\log n-\frac{c^2(\log n)^2}{2\omega^2}\Big)\to0 .
+\]
+
+\emph{Step 3: the residuals on $B_n$.} Write $\bm h=\bm\psi-\bm\psi_0=(\bm h_\theta',h_\mu,h_\omega,h_\alpha)'$, so that $y_t(\bm\psi)=\varepsilon_t-h_\mu-\bm d_t'\bm h_\theta$. By Theorem~\ref{thm:ls}(iv) with $q=16$ and Markov's inequality, $\max_t\|\bm d_t\|\le C\Delta^{1/2}\max_{t}|x_{t,T}|=O_p(n^{1/16})$, so $\sup_{\bm\psi\in B_n}\max_t|h_\mu+\bm d_t'\bm h_\theta|=O_p(n^{-1/4+1/16})=o_p(n^{-1/8})$. Let $A_n=\{\min_t\varepsilon_t>n^{-1/8}\}\cap\{\sup_{B_n}\max_t|h_\mu+\bm d_t'\bm h_\theta|\le\frac12n^{-1/8}\}$. By Step~2 with $c=1/8$, $\Pr(A_n)\to1$, and on $A_n$ every $y_t(\bm\psi)$ with $\bm\psi\in B_n$ lies in $[\varepsilon_t/2,3\varepsilon_t/2]$. Every third-order derivative of $\log g(y;\omega,\alpha)$ with respect to $(y,\omega,\alpha)$ is a polynomial in $y^{-1}$, $z$, $\omega^{-1}$ and derivatives of $\log\Phi$, which are bounded by $C(1+|x|)^3$. The derivatives with respect to $\bm\theta$ add at most three factors $\|\bm d_t\|$. Hence, on $A_n$,
+\[
+\sup_{\bm\psi\in B_n}\big|\partial^3\ell_n(\bm\psi)\big|\le\sum_tM(\varepsilon_t)(1+\|\bm d_t\|)^3,\qquad M(\varepsilon)=C\big(1+\varepsilon^{-3}\big)\big(1+|\log\varepsilon|\big)^{6},
+\]
+and the right-hand side is $O_p(n)$ because $\varepsilon_t$ is independent of $\bm d_t$ and both have finite moments of all orders.
+
+\emph{Step 4: score and Hessian at $\bm\psi_0$.} The score $\nabla\ell_n(\bm\psi_0)=\sum_tA_t\bm s_t$ is a martingale difference sum, because $\bm s_t$ depends only on $\varepsilon_t$, $A_t$ is $\mathcal F_{t-1}$-measurable and $\E\bm s_t=\bm0$. Its conditional covariance is $\sum_tA_t\mathcal I(\bm\xi_0)A_t'$. By Theorem~\ref{thm:ls}(ii) and (iv), the sample moments of $\bm d_t$ converge to the Riemann limits of the local moments, as in~\cite[Theorem~2.7]{Dahlhaus1997} and~\cite{Sato2007}, so $n^{-1}\sum_tA_t\mathcal I A_t'\pto\mathcal J$. The Lindeberg condition holds because $\E\|A_t\bm s_t\|^{2+\nu}$ is bounded uniformly in $t$, and the martingale central limit theorem gives $n^{-1/2}\nabla\ell_n(\bm\psi_0)\dto N(\bm0,\mathcal J)$. By the law of large numbers and the information identity $\E[-\partial^2\log g]=\mathcal I$, which holds for the same reason as $\E\bm s=\bm0$, $n^{-1}\nabla^2\ell_n(\bm\psi_0)\pto-\mathcal J$. The matrix $\mathcal J$ is positive definite: for $\bm v=(\bm v_\theta',\bm v_\xi')'\neq\bm0$, $\bm v'\mathcal J\bm v=\int_0^1\E[(\bm a(u)'\bm s)^2]du$ with $\bm a(u)=(\tilde{\bm d}(u)'\bm v_\theta+v_\mu,v_\omega,v_\alpha)'$, which is positive by Step~1 unless $\bm a(u)=\bm0$ almost surely, a case excluded by the non-degeneracy of $\tilde{\bm d}(u)$ under (A2) and the linear independence of the basis functions.
+
+\emph{Step 5: conclusion.} For $\|\bm h\|=n^{-1/4}$, Taylor's theorem and Steps~3--4 give
+\[
+\begin{aligned}
+\ell_n(\bm\psi)-\ell_n(\bm\psi_0)&=\bm h'\nabla\ell_n(\bm\psi_0)+\tfrac12\bm h'\nabla^2\ell_n(\bm\psi_0)\bm h+O_p\big(n\|\bm h\|^3\big)\\
+&\le O_p(n^{1/4})-\tfrac12\lambda_{\min}(\mathcal J)\,n^{1/2}(1+o_p(1)),
+\end{aligned}
+\]
+which is negative with probability tending to one. Since $\ell_n$ is continuous on the compact set $B_n$, it has a maximiser in the interior of $B_n$ with probability tending to one. The Hessian on $B_n$ equals $-n\mathcal J(1+o_p(1))$, so $\ell_n$ is strictly concave on $B_n$ and the maximiser is unique, which proves (ii). Finally, expanding $0=\nabla\ell_n(\hat{\bm\psi}_J)$ around $\bm\psi_0$ gives first $\hat{\bm\psi}_J-\bm\psi_0=O_p(n^{-1/2})$ and then $\sqrt n(\hat{\bm\psi}_J-\bm\psi_0)=\mathcal J^{-1}n^{-1/2}\nabla\ell_n(\bm\psi_0)+o_p(1)\dto N(\bm0,\mathcal J^{-1})$. Consistency of $n^{-1}\mathcal I_n(\hat{\bm\psi}_J)$ follows from the continuity of $\mathcal I(\bm\xi)$ and the convergence of the sample moments of $\bm d_t$.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:bias} (sketch)]
-Let $u_t=\hat r_t-r_t$. Since $\hat r_t=\tilde c+\lambda_n\tilde e_t$ with $\lambda_n=\sqrt{n/(n-k)}=1+\frac{k}{2n}+O(k^2/n^2)$ and $\tilde e_t=\eta_t-{\bm d^\circ_t}'(\tilde{\bm\vartheta}-\bm\vartheta)$ up to the truncation bias,
-\[
-u_t=-\bm d_t'(\tilde{\bm\theta}_*-\bm\theta_*)+\tfrac{k}{2n}\eta_t+o_p(n^{-1/2}).
-\]
-By the condition $\max_t|u_t|=o_p(\min_t\varepsilon_t)$, a second-order Taylor expansion of the score in the residual is valid on an event of probability tending to one:
-\[
-\frac1n\sum_t\bm s(\hat r_t)=\frac1n\sum_t\bm s_t+\frac1n\sum_t\partial_r\bm s_t\,u_t+\frac1{2n}\sum_t\partial_r^2\bm s_t\,u_t^2+o_p\Big(\frac kn\Big).
-\]
-Three terms of order $k/n$ appear. (1) In $n^{-1}\sum_t\partial_r\bm s_t u_t$, the part of ${\bm d^\circ_t}'(\tilde{\bm\theta}_*-\bm\theta_*)$ driven by $\eta_t$ itself is the leverage term $h_{tt}\eta_t$ with $h_{tt}=n^{-1}{\bm d^\circ_t}'\Gamma_n^{-1}\bm d^\circ_t$, minus its intercept part. Since $\sum_th_{tt}=k$, this term contributes $-\frac kn\E[\partial_r\bm s\,\eta]$. The remaining part is the first-order shift of Proposition~\ref{prop:twostep}. (2) The variance correction contributes $+\frac{k}{2n}\E[\partial_r\bm s\,\eta]$. (3) Since $n^{-1}\sum_tu_t^2=\sigma^2k/n\,(1+o_p(1))$ and $u_t^2$ is asymptotically uncorrelated with $\partial_r^2\bm s_t$, the quadratic term contributes $\frac{k}{2n}\sigma^2\E[\partial_r^2\bm s]$. Adding the three terms gives $\frac kn\mathcal I\bm b(\bm\xi_0)$ in the score. The expansion $\hat{\bm\xi}-\bm\xi_0=\mathcal I^{-1}n^{-1}\sum_t\bm s(\hat r_t)+o_p(n^{-1/2})$ from Theorem~\ref{thm:oracle} yields (\ref{eq:bias}). Parts (a)--(c) follow, the last because $\bm b(\hat{\bm\xi})-\bm b(\bm\xi_0)=O_p(n^{-1/2})$ and $k/n\to0$.
+\begin{proof}[Proof of the claim in Remark~\ref{rem:efficiency}]
+The $\bm\theta$-block of $\mathcal J^{-1}$ is the inverse of the Schur complement $i_{\mu\mu}\Gamma_*-\bar{\bm d}_*\mathcal I_{1\cdot}\mathcal I^{-1}\mathcal I_{\cdot1}\bar{\bm d}_*'$. Since $\mathcal I_{\cdot1}$ is the first column of $\mathcal I$, $\mathcal I^{-1}\mathcal I_{\cdot1}=\bm e_1$ and $\mathcal I_{1\cdot}\mathcal I^{-1}\mathcal I_{\cdot1}=i_{\mu\mu}$, so the Schur complement equals $i_{\mu\mu}(\Gamma_*-\bar{\bm d}_*\bar{\bm d}_*')$. For least squares, the regressor $(1,\bm d_t')'$ has limiting second-moment matrix $\Gamma=\begin{pmatrix}1&\bar{\bm d}_*'\\ \bar{\bm d}_*&\Gamma_*\end{pmatrix}$, and the martingale central limit theorem of Step~4 gives the covariance $\sigma^2\Gamma^{-1}$, whose $\bm\theta$-block is $\sigma^2(\Gamma_*-\bar{\bm d}_*\bar{\bm d}_*')^{-1}$. The ratio of the two covariances is $\sigma^2i_{\mu\mu}$. Since $i_{\mu\mu}$ is the Fisher information of the location family $\{g(\cdot-\mu)\}$, the Cram\'er--Rao inequality gives $i_{\mu\mu}\ge1/\sigma^2$, with equality only if $s_\mu$ is affine in $\varepsilon$, which characterises the Gaussian law; by (\ref{eq:score}) $s_\mu$ is not affine in $\varepsilon$.
 \end{proof}
 
-%% =====================================================================================
-\section{Additional Simulation Results}\label{app:tables}
-%% =====================================================================================
-
-This appendix reports the estimates of the innovation law in scenarios S0, S2 and S3 (Tables~\ref{tab:stage2S0}--\ref{tab:stage2S3}), the effect of the second-order bias correction on the two-step estimator (Table~\ref{tab:bc}), the constant-coefficient AR(2)-LSN model fitted by maximum likelihood to time-varying data (Table~\ref{tab:arlsn}), the forecast comparison for innovation set P2 (Table~\ref{tab:forecastP2}) and the relative RMSE of the point forecasts (Tables~\ref{tab:rmseP1}--\ref{tab:rmseP3}).
-
-\begin{table}[H]
-\caption{Innovation law in scenario S0 (constant coefficients; the joint MLE selects $J=0$ and coincides with the AR(2)-LSN MLE): median (RMSE) of the joint sieve MLE, the two-step estimator and the oracle; notation as in Table~\ref{tab:stage2}.\label{tab:stage2S0}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\fulllength}{ccc CCC CCC CCC}
-\toprule
- & & & \multicolumn{3}{c}{\textbf{Joint ML}} & \multicolumn{3}{c}{\textbf{Two-step}} & \multicolumn{3}{c}{\textbf{Oracle}}\\
-\textbf{Set} & $\bm T$ & $\bm{\kappa_T}$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
-\midrule
-P1 & 512 & 0.30 & 1.18 (0.39) & 0.50 (0.04) & 1.70 (1.31) & 3.72 (2.74) & 0.50 (0.04) & 1.08 (0.89) & 1.04 (0.27) & 0.50 (0.04) & 1.63 (1.34) \\
-P1 & 1024 & 0.30 & 1.05 (0.23) & 0.50 (0.02) & 1.93 (0.87) & 3.40 (2.48) & 0.51 (0.04) & 1.18 (0.79) & 1.01 (0.18) & 0.50 (0.02) & 1.91 (0.92) \\
-P1 & 2048 & 0.21 & 1.03 (0.20) & 0.50 (0.01) & 2.02 (0.82) & 2.22 (1.24) & 0.49 (0.02) & 1.18 (0.81) & 1.00 (0.16) & 0.50 (0.01) & 2.02 (0.82) \\
-P1 & 4096 & 0.21 & 1.01 (0.09) & 0.50 (0.01) & 1.99 (0.26) & 2.19 (1.23) & 0.49 (0.02) & 1.21 (0.75) & 1.00 (0.04) & 0.50 (0.01) & 1.99 (0.26) \\
-\midrule
-P2 & 512 & 0.32 & 1.03 (0.29) & 0.49 (0.12) & -1.92 (1.01) & 2.51 (1.62) & 0.47 (0.16) & -1.98 (1.53) & 1.00 (0.11) & 0.49 (0.11) & -1.96 (0.86) \\
-P2 & 1024 & 0.32 & 1.00 (0.16) & 0.49 (0.08) & -1.96 (0.67) & 2.52 (1.53) & 0.46 (0.17) & -1.94 (1.60) & 0.99 (0.10) & 0.49 (0.09) & -1.98 (0.74) \\
-P2 & 2048 & 0.23 & 1.02 (0.17) & 0.51 (0.07) & -2.02 (0.62) & 1.72 (0.76) & 0.50 (0.12) & -2.05 (1.09) & 1.00 (0.08) & 0.50 (0.07) & -2.01 (0.62) \\
-P2 & 4096 & 0.23 & 1.00 (0.08) & 0.50 (0.03) & -2.03 (0.21) & 1.70 (0.70) & 0.49 (0.12) & -1.97 (1.15) & 1.00 (0.02) & 0.50 (0.03) & -2.03 (0.21) \\
-\midrule
-P3 & 512 & 1.90 & 1.03 (0.21) & 0.99 (0.04) & 1.70 (0.78) & 3.22 (2.62) & 1.47 (0.58) & 2.66 (0.63) & 1.10 (0.16) & 0.98 (0.04) & 1.55 (0.76) \\
-P3 & 1024 & 1.89 & 1.00 (0.15) & 0.99 (0.03) & 1.81 (0.57) & 2.98 (2.12) & 1.57 (0.61) & 2.87 (0.84) & 1.03 (0.11) & 0.99 (0.03) & 1.82 (0.56) \\
-P3 & 2048 & 1.33 & 1.00 (0.11) & 1.00 (0.02) & 2.00 (0.42) & 1.26 (1.34) & 1.40 (0.52) & 3.09 (1.08) & 1.00 (0.08) & 1.00 (0.02) & 1.98 (0.43) \\
-P3 & 4096 & 1.33 & 0.99 (0.08) & 1.00 (0.02) & 2.00 (0.34) & 0.79 (1.58) & 1.56 (0.65) & 3.32 (1.32) & 1.00 (0.06) & 1.00 (0.02) & 1.99 (0.33) \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{table}[H]
-\caption{Innovation law in scenario S2: median (RMSE) of the joint sieve MLE, the two-step estimator and the oracle; notation as in Table~\ref{tab:stage2}.\label{tab:stage2S2}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\fulllength}{ccc CCC CCC CCC}
-\toprule
- & & & \multicolumn{3}{c}{\textbf{Joint ML}} & \multicolumn{3}{c}{\textbf{Two-step}} & \multicolumn{3}{c}{\textbf{Oracle}}\\
-\textbf{Set} & $\bm T$ & $\bm{\kappa_T}$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
-\midrule
-P1 & 512 & 0.30 & 0.85 (0.24) & 0.52 (0.04) & 2.04 (1.00) & 1.25 (0.30) & 0.51 (0.05) & 1.16 (0.82) & 1.04 (0.25) & 0.50 (0.03) & 1.59 (1.30) \\
-P1 & 1024 & 0.30 & 0.83 (0.20) & 0.52 (0.03) & 1.85 (0.51) & 1.32 (0.34) & 0.51 (0.06) & 1.20 (0.79) & 1.01 (0.20) & 0.50 (0.02) & 1.92 (1.02) \\
-P1 & 2048 & 0.21 & 0.95 (0.11) & 0.50 (0.01) & 1.90 (0.32) & 1.20 (0.20) & 0.49 (0.02) & 1.19 (0.80) & 1.00 (0.17) & 0.50 (0.01) & 1.92 (0.90) \\
-P1 & 4096 & 0.21 & 0.97 (0.05) & 0.50 (0.01) & 1.86 (0.23) & 1.21 (0.21) & 0.49 (0.02) & 1.23 (0.76) & 1.00 (0.08) & 0.50 (0.01) & 1.99 (0.44) \\
-\midrule
-P2 & 512 & 0.32 & 0.19 (1.09) & 0.26 (0.24) & 0.54 (2.55) & 0.73 (0.31) & 0.25 (0.22) & 0.48 (2.21) & 1.00 (0.11) & 0.50 (0.11) & -2.08 (0.93) \\
-P2 & 1024 & 0.32 & 0.21 (0.80) & 0.26 (0.24) & 0.53 (2.54) & 0.89 (0.20) & 0.25 (0.20) & 0.45 (1.89) & 1.01 (0.08) & 0.50 (0.08) & -2.08 (0.64) \\
-P2 & 2048 & 0.23 & 0.54 (0.47) & 0.24 (0.25) & 0.42 (2.32) & 0.97 (0.22) & 0.47 (0.18) & -1.79 (1.69) & 1.00 (0.06) & 0.50 (0.06) & -1.97 (0.42) \\
-P2 & 4096 & 0.23 & 0.51 (0.47) & 0.24 (0.25) & 0.43 (2.36) & 1.07 (0.14) & 0.50 (0.10) & -2.00 (0.96) & 1.00 (0.02) & 0.50 (0.03) & -1.98 (0.21) \\
-\midrule
-P3 & 512 & 1.90 & 1.15 (0.33) & 1.04 (0.07) & 1.30 (2.77) & -0.72 (2.66) & 1.55 (0.67) & 2.75 (0.70) & 1.05 (0.15) & 1.00 (0.04) & 1.69 (0.77) \\
-P3 & 1024 & 1.89 & 1.05 (0.18) & 1.02 (0.03) & 1.66 (0.80) & -0.90 (2.94) & 1.62 (0.73) & 2.92 (0.90) & 1.00 (0.11) & 1.00 (0.02) & 2.01 (0.56) \\
-P3 & 2048 & 1.33 & 1.02 (0.21) & 1.02 (0.07) & 1.78 (0.41) & -0.59 (2.37) & 1.49 (0.57) & 3.11 (1.12) & 1.00 (0.08) & 1.00 (0.02) & 1.95 (0.45) \\
-P3 & 4096 & 1.33 & 1.03 (0.13) & 1.00 (0.04) & 1.81 (0.50) & -1.10 (2.42) & 1.59 (0.63) & 3.30 (1.32) & 1.01 (0.07) & 1.00 (0.02) & 1.94 (0.36) \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{table}[H]
-\caption{Innovation law in scenario S3: median (RMSE) of the joint sieve MLE, the two-step estimator and the oracle; notation as in Table~\ref{tab:stage2}.\label{tab:stage2S3}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\fulllength}{ccc CCC CCC CCC}
-\toprule
- & & & \multicolumn{3}{c}{\textbf{Joint ML}} & \multicolumn{3}{c}{\textbf{Two-step}} & \multicolumn{3}{c}{\textbf{Oracle}}\\
-\textbf{Set} & $\bm T$ & $\bm{\kappa_T}$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
-\midrule
-P1 & 512 & 0.30 & 0.97 (0.31) & 0.55 (0.12) & 2.00 (4.10) & 0.89 (0.25) & 0.57 (0.13) & 1.33 (0.65) & 1.06 (0.26) & 0.50 (0.03) & 1.62 (1.35) \\
-P1 & 1024 & 0.30 & 1.05 (0.16) & 0.51 (0.02) & 1.32 (1.01) & 1.04 (0.09) & 0.53 (0.05) & 1.22 (0.75) & 1.01 (0.20) & 0.50 (0.02) & 1.94 (1.01) \\
-P1 & 2048 & 0.21 & 1.07 (0.30) & 0.50 (0.12) & 1.20 (0.80) & 1.04 (0.07) & 0.50 (0.02) & 1.22 (0.73) & 1.00 (0.16) & 0.50 (0.01) & 1.98 (0.80) \\
-P1 & 4096 & 0.21 & 1.01 (0.29) & 0.50 (0.11) & 1.84 (0.22) & 1.07 (0.08) & 0.49 (0.02) & 1.25 (0.74) & 1.00 (0.04) & 0.50 (0.01) & 1.97 (0.25) \\
-\midrule
-P2 & 512 & 0.32 & 0.62 (0.36) & 0.26 (0.36) & 0.42 (2.68) & 0.56 (0.44) & 0.28 (0.22) & 0.58 (2.55) & 0.99 (0.11) & 0.48 (0.11) & -1.86 (0.96) \\
-P2 & 1024 & 0.32 & 0.59 (0.41) & 0.26 (0.24) & 0.48 (2.49) & 0.62 (0.35) & 0.25 (0.23) & 0.48 (2.30) & 0.99 (0.08) & 0.49 (0.07) & -1.93 (0.59) \\
-P2 & 2048 & 0.23 & 0.59 (0.40) & 0.26 (0.24) & 0.49 (2.44) & 0.63 (0.33) & 0.25 (0.22) & 0.46 (2.13) & 1.00 (0.05) & 0.50 (0.06) & -1.96 (0.45) \\
-P2 & 4096 & 0.23 & 0.63 (0.34) & 0.24 (0.24) & 0.41 (2.19) & 0.99 (0.20) & 0.50 (0.14) & -1.93 (1.33) & 1.00 (0.02) & 0.50 (0.03) & -2.02 (0.19) \\
-\midrule
-P3 & 512 & 1.90 & 0.70 (6.93) & 1.05 (0.62) & 2.07 (1.99) & -1.31 (2.79) & 1.59 (0.64) & 2.72 (0.69) & 1.04 (0.15) & 0.99 (0.04) & 1.80 (0.73) \\
-P3 & 1024 & 1.89 & 0.74 (10.57) & 1.06 (0.82) & 2.17 (2.54) & -1.35 (3.20) & 1.58 (0.69) & 2.90 (0.88) & 1.03 (0.11) & 0.99 (0.03) & 1.78 (0.60) \\
-P3 & 2048 & 1.33 & 0.92 (11.40) & 1.02 (0.93) & 2.17 (0.74) & -1.07 (2.43) & 1.53 (0.58) & 3.11 (1.11) & 1.02 (0.09) & 1.00 (0.02) & 1.84 (0.46) \\
-P3 & 4096 & 1.33 & 0.91 (10.40) & 1.03 (0.77) & 2.22 (0.64) & -1.30 (2.64) & 1.57 (0.62) & 3.30 (1.31) & 1.00 (0.06) & 1.00 (0.01) & 2.02 (0.34) \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{table}[H]
-\caption{Two-step estimator of the innovation law without and with the second-order bias correction (\ref{eq:bc}) of Proposition~\ref{prop:bias} (applied only when $\hat\kappa_T<0.5$): median (RMSE), scenarios S1--S3; $R=100$.\label{tab:bc}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\fulllength}{cccc CCC CCC}
-\toprule
- & & & & \multicolumn{3}{c}{\textbf{Two-step}} & \multicolumn{3}{c}{\textbf{Bias-corrected}}\\
-\textbf{Scen.} & \textbf{Set} & $\bm T$ & $\bm{\kappa_T}$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
-\midrule
-S1 & P1 & 512 & 0.30 & 1.48 (0.53) & 0.50 (0.03) & 1.09 (0.92) & 1.31 (0.55) & 0.53 (0.07) & 2.51 (1.72) \\
-S1 & P1 & 1024 & 0.30 & 1.55 (0.58) & 0.51 (0.03) & 1.15 (0.84) & 1.30 (0.45) & 0.54 (0.07) & 3.07 (1.57) \\
-S1 & P1 & 2048 & 0.21 & 1.33 (0.35) & 0.49 (0.02) & 1.19 (0.80) & 1.19 (0.23) & 0.51 (0.03) & 2.19 (0.66) \\
-S1 & P1 & 4096 & 0.21 & 1.36 (0.36) & 0.49 (0.02) & 1.22 (0.76) & 1.22 (0.23) & 0.51 (0.03) & 2.25 (0.80) \\
-\cmidrule{2-10}
-S1 & P2 & 512 & 0.32 & 0.74 (0.31) & 0.25 (0.21) & 0.46 (2.02) & 0.87 (0.36) & 0.27 (0.23) & -0.58 (2.36) \\
-S1 & P2 & 1024 & 0.32 & 1.04 (0.22) & 0.25 (0.19) & 0.45 (1.85) & 1.15 (0.28) & 0.27 (0.20) & -1.34 (1.95) \\
-S1 & P2 & 2048 & 0.23 & 1.01 (0.20) & 0.49 (0.16) & -1.90 (1.54) & 1.04 (0.16) & 0.48 (0.18) & -1.89 (1.03) \\
-S1 & P2 & 4096 & 0.23 & 1.16 (0.18) & 0.50 (0.10) & -1.99 (0.93) & 1.16 (0.18) & 0.50 (0.11) & -1.95 (0.67) \\
-\cmidrule{2-10}
-S1 & P3 & 512 & 1.90 & 0.48 (2.11) & 1.45 (0.60) & 2.69 (0.63) & 0.48 (2.11) & 1.45 (0.60) & 2.69 (0.63) \\
-S1 & P3 & 1024 & 1.89 & -0.16 (2.03) & 1.58 (0.66) & 2.92 (0.90) & -0.16 (2.03) & 1.58 (0.66) & 2.92 (0.90) \\
-S1 & P3 & 2048 & 1.33 & -0.31 (2.11) & 1.49 (0.60) & 3.14 (1.16) & -0.31 (2.11) & 1.49 (0.60) & 3.14 (1.16) \\
-S1 & P3 & 4096 & 1.33 & -0.94 (3.79) & 1.62 (0.77) & 3.28 (1.31) & -0.94 (3.79) & 1.62 (0.77) & 3.28 (1.31) \\
-\midrule
-S2 & P1 & 512 & 0.30 & 1.25 (0.30) & 0.51 (0.05) & 1.16 (0.82) & 1.06 (0.26) & 0.55 (0.08) & 2.96 (1.49) \\
-S2 & P1 & 1024 & 0.30 & 1.32 (0.34) & 0.51 (0.06) & 1.20 (0.79) & 1.05 (0.29) & 0.56 (0.09) & 3.17 (1.75) \\
-S2 & P1 & 2048 & 0.21 & 1.20 (0.20) & 0.49 (0.02) & 1.19 (0.80) & 1.06 (0.10) & 0.51 (0.03) & 2.20 (0.48) \\
-S2 & P1 & 4096 & 0.21 & 1.21 (0.21) & 0.49 (0.02) & 1.23 (0.76) & 1.07 (0.09) & 0.52 (0.03) & 2.26 (0.57) \\
-\cmidrule{2-10}
-S2 & P2 & 512 & 0.32 & 0.73 (0.31) & 0.25 (0.22) & 0.48 (2.21) & 0.66 (0.40) & 0.28 (0.22) & 0.55 (2.82) \\
-S2 & P2 & 1024 & 0.32 & 0.89 (0.20) & 0.25 (0.20) & 0.45 (1.89) & 1.09 (0.29) & 0.27 (0.20) & -1.76 (2.19) \\
-S2 & P2 & 2048 & 0.23 & 0.97 (0.22) & 0.47 (0.18) & -1.79 (1.69) & 1.00 (0.17) & 0.46 (0.19) & -1.80 (1.26) \\
-S2 & P2 & 4096 & 0.23 & 1.07 (0.14) & 0.50 (0.10) & -2.00 (0.96) & 1.08 (0.11) & 0.50 (0.11) & -1.95 (0.64) \\
-\cmidrule{2-10}
-S2 & P3 & 512 & 1.90 & -0.72 (2.66) & 1.55 (0.67) & 2.75 (0.70) & -0.72 (2.66) & 1.55 (0.67) & 2.75 (0.70) \\
-S2 & P3 & 1024 & 1.89 & -0.90 (2.94) & 1.62 (0.73) & 2.92 (0.90) & -0.90 (2.94) & 1.62 (0.73) & 2.92 (0.90) \\
-S2 & P3 & 2048 & 1.33 & -0.59 (2.37) & 1.49 (0.57) & 3.11 (1.12) & -0.59 (2.37) & 1.49 (0.57) & 3.11 (1.12) \\
-S2 & P3 & 4096 & 1.33 & -1.10 (2.42) & 1.59 (0.63) & 3.30 (1.32) & -1.10 (2.42) & 1.59 (0.63) & 3.30 (1.32) \\
-\midrule
-S3 & P1 & 512 & 0.30 & 0.89 (0.25) & 0.57 (0.13) & 1.33 (0.65) & 0.75 (0.34) & 0.59 (0.14) & 1.85 (1.19) \\
-S3 & P1 & 1024 & 0.30 & 1.04 (0.09) & 0.53 (0.05) & 1.22 (0.75) & 0.74 (0.29) & 0.57 (0.09) & 3.27 (1.83) \\
-S3 & P1 & 2048 & 0.21 & 1.04 (0.07) & 0.50 (0.02) & 1.22 (0.73) & 0.89 (0.12) & 0.53 (0.04) & 2.26 (0.58) \\
-S3 & P1 & 4096 & 0.21 & 1.07 (0.08) & 0.49 (0.02) & 1.25 (0.74) & 0.93 (0.09) & 0.52 (0.03) & 2.31 (0.69) \\
-\cmidrule{2-10}
-S3 & P2 & 512 & 0.32 & 0.56 (0.44) & 0.28 (0.22) & 0.58 (2.55) & 0.39 (0.56) & 0.30 (0.21) & 1.73 (3.37) \\
-S3 & P2 & 1024 & 0.32 & 0.62 (0.35) & 0.25 (0.23) & 0.48 (2.30) & 0.69 (0.37) & 0.25 (0.24) & 0.12 (2.44) \\
-S3 & P2 & 2048 & 0.23 & 0.63 (0.33) & 0.25 (0.22) & 0.46 (2.13) & 0.79 (0.26) & 0.24 (0.23) & -0.65 (1.71) \\
-S3 & P2 & 4096 & 0.23 & 0.99 (0.20) & 0.50 (0.14) & -1.93 (1.33) & 0.99 (0.14) & 0.49 (0.15) & -1.89 (0.95) \\
-\cmidrule{2-10}
-S3 & P3 & 512 & 1.90 & -1.31 (2.79) & 1.59 (0.64) & 2.72 (0.69) & -1.31 (2.79) & 1.59 (0.64) & 2.72 (0.69) \\
-S3 & P3 & 1024 & 1.89 & -1.35 (3.20) & 1.58 (0.69) & 2.90 (0.88) & -1.35 (3.20) & 1.58 (0.69) & 2.90 (0.88) \\
-S3 & P3 & 2048 & 1.33 & -1.07 (2.43) & 1.53 (0.58) & 3.11 (1.11) & -1.07 (2.43) & 1.53 (0.58) & 3.11 (1.11) \\
-S3 & P3 & 4096 & 1.33 & -1.30 (2.64) & 1.57 (0.62) & 3.30 (1.31) & -1.30 (2.64) & 1.57 (0.62) & 3.30 (1.31) \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{table}[H]
-\caption{Misspecified AR(2)-LSN model (constant coefficients, i.e., the joint MLE with $J=0$ imposed) fitted to time-varying data: median (RMSE) of $(\hat\mu,\hat\omega,\hat\alpha)$; $R=100$. True values $\mu=1$; $(\omega,\alpha)=(0.5,2)$, $(0.5,-2)$, $(1,2)$ in P1, P2, P3. The neglected time variation enters the residuals and is absorbed by an inflated scale and a strongly negative location.\label{tab:arlsn}}
-\footnotesize
-\begin{tabularx}{\textwidth}{ccc CCC}
-\toprule
-\textbf{Scen.} & \textbf{Set} & $\bm T$ & $\hat\mu$ & $\hat\omega$ & $\hat\alpha$\\
-\midrule
-S1 & P1 & 512 & -2.02 (3.12) & 0.74 (0.31) & 1.71 (0.38) \\
-S1 & P1 & 1024 & -2.21 (3.29) & 0.80 (0.37) & 1.97 (0.22) \\
-S1 & P1 & 2048 & -2.29 (3.29) & 0.84 (0.38) & 2.18 (0.24) \\
-S1 & P1 & 4096 & -2.56 (3.61) & 0.96 (0.50) & 2.39 (0.41) \\
-\cmidrule{2-6}
-S1 & P2 & 512 & -1.21 (2.21) & 0.28 (0.22) & 0.57 (2.57) \\
-S1 & P2 & 1024 & -1.19 (2.19) & 0.28 (0.22) & 0.57 (2.59) \\
-S1 & P2 & 2048 & -1.18 (2.18) & 0.28 (0.22) & 0.59 (2.59) \\
-S1 & P2 & 4096 & -1.17 (2.17) & 0.28 (0.22) & 0.59 (2.60) \\
-\cmidrule{2-6}
-S1 & P3 & 512 & -4.17 (6.00) & 1.89 (0.96) & 2.52 (0.62) \\
-S1 & P3 & 1024 & -5.89 (8.61) & 2.07 (1.18) & 2.54 (0.58) \\
-S1 & P3 & 2048 & -8.54 (11.39) & 2.38 (1.42) & 2.62 (0.66) \\
-S1 & P3 & 4096 & -11.51 (14.30) & 2.55 (1.60) & 2.69 (0.72) \\
-\midrule
-S2 & P1 & 512 & -2.39 (3.60) & 0.80 (0.39) & 1.75 (0.36) \\
-S2 & P1 & 1024 & -2.77 (3.81) & 0.91 (0.47) & 2.08 (0.23) \\
-S2 & P1 & 2048 & -2.96 (4.01) & 0.98 (0.55) & 2.31 (0.36) \\
-S2 & P1 & 4096 & -3.30 (4.27) & 1.12 (0.66) & 2.53 (0.53) \\
-\cmidrule{2-6}
-S2 & P2 & 512 & -1.24 (2.25) & 0.33 (0.17) & 0.69 (2.71) \\
-S2 & P2 & 1024 & -1.25 (2.27) & 0.33 (0.17) & 0.73 (2.76) \\
-S2 & P2 & 2048 & -1.25 (2.26) & 0.33 (0.17) & 0.74 (2.77) \\
-S2 & P2 & 4096 & -1.28 (2.30) & 0.33 (0.16) & 0.81 (2.90) \\
-\cmidrule{2-6}
-S2 & P3 & 512 & -2.51 (4.12) & 1.98 (1.02) & 2.58 (0.68) \\
-S2 & P3 & 1024 & -0.98 (5.39) & 1.99 (1.10) & 2.76 (0.86) \\
-S2 & P3 & 2048 & -2.72 (7.18) & 2.10 (1.24) & 2.86 (0.98) \\
-S2 & P3 & 4096 & -3.21 (8.74) & 2.21 (1.33) & 2.84 (0.90) \\
-\midrule
-S3 & P1 & 512 & -5.68 (7.91) & 2.16 (1.68) & 2.62 (0.77) \\
-S3 & P1 & 1024 & -5.49 (9.10) & 2.16 (1.75) & 2.60 (0.76) \\
-S3 & P1 & 2048 & -4.99 (8.41) & 2.07 (1.68) & 2.69 (0.75) \\
-S3 & P1 & 4096 & -6.34 (9.35) & 2.23 (1.77) & 2.61 (0.72) \\
-\cmidrule{2-6}
-S3 & P2 & 512 & -0.90 (2.57) & 1.34 (0.92) & 2.41 (5.48) \\
-S3 & P2 & 1024 & -1.08 (2.96) & 1.39 (0.97) & 2.32 (4.85) \\
-S3 & P2 & 2048 & -1.80 (3.40) & 1.50 (1.04) & 2.28 (4.50) \\
-S3 & P2 & 4096 & -2.00 (3.74) & 1.53 (1.09) & 2.18 (4.40) \\
-\cmidrule{2-6}
-S3 & P3 & 512 & -21.20 (26.64) & 3.18 (2.20) & 2.97 (0.97) \\
-S3 & P3 & 1024 & -23.09 (29.30) & 3.24 (2.31) & 3.00 (1.04) \\
-S3 & P3 & 2048 & -30.55 (40.72) & 3.49 (2.60) & 3.15 (1.16) \\
-S3 & P3 & 4096 & -36.48 (44.70) & 3.67 (2.73) & 3.20 (1.22) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\caption{One-step-ahead forecasts, innovation set P2: coverage of the 90\% prediction interval and interval score; notation as in Table~\ref{tab:forecast}.\label{tab:forecastP2}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\fulllength}{cc CCCCC CCCCC}
-\toprule
- & & \multicolumn{5}{c}{\textbf{Coverage of the 90\% interval}} & \multicolumn{5}{c}{\textbf{Interval score}}\\
-\textbf{Scen.} & $\bm T$ & AR-N & AR-LSN & TVAR-N & 2S & Joint & AR-N & AR-LSN & TVAR-N & 2S & Joint\\
-\midrule
-S0 & 512 & 0.909 & \textbf{0.898} & 0.856 & 0.846 & 0.898 & 0.99 & \textbf{0.99} & 1.10 & 1.11 & 0.99 \\
-S0 & 1024 & 0.909 & \textbf{0.900} & 0.846 & 0.844 & 0.900 & 1.02 & \textbf{1.01} & 1.21 & 1.19 & 1.01 \\
-S0 & 2048 & 0.911 & \textbf{0.901} & 0.890 & 0.882 & 0.901 & 1.02 & \textbf{1.01} & 1.06 & 1.07 & 1.01 \\
-S0 & 4096 & 0.909 & \textbf{0.899} & 0.890 & 0.880 & 0.899 & 1.02 & \textbf{1.01} & 1.06 & 1.05 & 1.01 \\
-\midrule
-S1 & 512 & 0.852 & 0.758 & 0.856 & \textbf{0.876} & 0.808 & 1.22 & 1.58 & 1.23 & \textbf{1.17} & 1.40 \\
-S1 & 1024 & 0.925 & 0.882 & 0.866 & 0.878 & \textbf{0.911} & \textbf{1.06} & 1.20 & 1.17 & 1.10 & 1.11 \\
-S1 & 2048 & 0.941 & 0.919 & 0.897 & \textbf{0.899} & 0.907 & 1.07 & 1.11 & 1.10 & \textbf{1.06} & 1.14 \\
-S1 & 4096 & 0.943 & 0.939 & 0.903 & \textbf{0.898} & 0.908 & 1.08 & 1.10 & 1.05 & \textbf{1.03} & 1.06 \\
-\midrule
-S2 & 512 & 0.849 & 0.879 & 0.890 & 0.891 & \textbf{0.895} & 1.53 & 1.54 & 1.07 & \textbf{1.06} & 1.08 \\
-S2 & 1024 & 0.855 & 0.885 & 0.879 & 0.873 & \textbf{0.908} & 1.51 & 1.52 & 1.08 & 1.09 & \textbf{1.05} \\
-S2 & 2048 & 0.855 & 0.885 & 0.904 & 0.894 & \textbf{0.902} & 1.51 & 1.52 & 1.03 & 1.03 & \textbf{1.02} \\
-S2 & 4096 & 0.847 & 0.889 & 0.894 & 0.885 & \textbf{0.901} & 1.53 & 1.53 & 1.06 & 1.05 & \textbf{1.03} \\
-\midrule
-S3 & 512 & 0.996 & 0.992 & 0.921 & 0.929 & \textbf{0.891} & 4.12 & 13.17 & 1.08 & 1.08 & \textbf{1.07} \\
-S3 & 1024 & 0.976 & 0.996 & \textbf{0.899} & 0.896 & 0.910 & 3.50 & 14.48 & 1.08 & \textbf{1.05} & 1.06 \\
-S3 & 2048 & 0.955 & 0.999 & \textbf{0.903} & 0.897 & 0.911 & 3.14 & 18.49 & 1.07 & 1.06 & \textbf{1.06} \\
-S3 & 4096 & 0.936 & 0.999 & \textbf{0.901} & 0.892 & 0.899 & 3.03 & 19.39 & 1.06 & 1.04 & \textbf{1.02} \\
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{table}[H]
-\caption{Median RMSE of the one-step-ahead point forecasts relative to the oracle forecast, innovation set P1; best value in each row in bold; notation as in Table~\ref{tab:forecast}.\label{tab:rmseP1}}
-\footnotesize
-\begin{tabularx}{\textwidth}{cc CCCCC}
-\toprule
-\textbf{Scen.} & $\bm T$ & AR-N & AR-LSN & TVAR-N & 2S & Joint\\
-\midrule
-S0 & 512 & \textbf{1.001} & 1.001 & 1.114 & 1.113 & 1.001 \\
-S0 & 1024 & 1.001 & \textbf{1.000} & 1.089 & 1.093 & 1.000 \\
-S0 & 2048 & 1.001 & \textbf{1.000} & 1.032 & 1.032 & 1.000 \\
-S0 & 4096 & 1.000 & \textbf{1.000} & 1.031 & 1.032 & 1.000 \\
-\midrule
-S1 & 512 & \textbf{1.077} & 1.362 & 1.080 & 1.088 & 1.119 \\
-S1 & 1024 & \textbf{1.028} & 1.336 & 1.062 & 1.065 & 1.142 \\
-S1 & 2048 & 1.031 & 1.147 & \textbf{1.022} & 1.023 & 1.072 \\
-S1 & 4096 & 1.038 & 1.096 & \textbf{1.026} & 1.027 & 1.033 \\
-\midrule
-S2 & 512 & 1.437 & 1.536 & 1.053 & 1.049 & \textbf{1.012} \\
-S2 & 1024 & 1.447 & 1.556 & 1.059 & 1.057 & \textbf{1.009} \\
-S2 & 2048 & 1.452 & 1.545 & 1.020 & 1.020 & \textbf{1.005} \\
-S2 & 4096 & 1.453 & 1.553 & 1.020 & 1.020 & \textbf{1.002} \\
-\midrule
-S3 & 512 & 2.616 & 22.273 & 1.027 & 1.032 & \textbf{1.025} \\
-S3 & 1024 & 2.671 & 22.626 & 1.055 & 1.055 & \textbf{1.019} \\
-S3 & 2048 & 2.763 & 18.604 & 1.019 & 1.021 & \textbf{1.012} \\
-S3 & 4096 & 2.770 & 25.807 & 1.022 & 1.022 & \textbf{1.005} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\caption{Relative RMSE of the one-step-ahead point forecasts, innovation set P2; notation as in Table~\ref{tab:rmseP1}.\label{tab:rmseP2}}
-\footnotesize
-\begin{tabularx}{\textwidth}{cc CCCCC}
-\toprule
-\textbf{Scen.} & $\bm T$ & AR-N & AR-LSN & TVAR-N & 2S & Joint\\
-\midrule
-S0 & 512 & 1.002 & \textbf{1.001} & 1.090 & 1.092 & 1.001 \\
-S0 & 1024 & 1.001 & \textbf{1.001} & 1.133 & 1.132 & 1.001 \\
-S0 & 2048 & \textbf{1.000} & 1.000 & 1.027 & 1.027 & 1.000 \\
-S0 & 4096 & 1.000 & \textbf{1.000} & 1.036 & 1.038 & 1.000 \\
-\midrule
-S1 & 512 & 1.300 & 1.387 & \textbf{1.132} & 1.140 & 1.259 \\
-S1 & 1024 & \textbf{1.083} & 1.149 & 1.104 & 1.106 & 1.110 \\
-S1 & 2048 & \textbf{1.033} & 1.066 & 1.047 & 1.049 & 1.142 \\
-S1 & 4096 & 1.026 & 1.039 & \textbf{1.023} & 1.023 & 1.066 \\
-\midrule
-S2 & 512 & 1.451 & 1.457 & 1.050 & \textbf{1.047} & 1.051 \\
-S2 & 1024 & 1.447 & 1.475 & 1.047 & 1.048 & \textbf{1.041} \\
-S2 & 2048 & 1.460 & 1.477 & 1.018 & 1.019 & \textbf{1.011} \\
-S2 & 4096 & 1.460 & 1.478 & 1.024 & 1.024 & \textbf{1.009} \\
-\midrule
-S3 & 512 & 2.762 & 8.176 & 1.044 & 1.040 & \textbf{1.037} \\
-S3 & 1024 & 2.821 & 7.850 & 1.037 & 1.040 & \textbf{1.022} \\
-S3 & 2048 & 2.902 & 9.268 & 1.026 & 1.028 & \textbf{1.023} \\
-S3 & 4096 & 2.909 & 9.809 & 1.020 & 1.019 & \textbf{1.009} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\caption{Relative RMSE of the one-step-ahead point forecasts, innovation set P3; notation as in Table~\ref{tab:rmseP1}.\label{tab:rmseP3}}
-\footnotesize
-\begin{tabularx}{\textwidth}{cc CCCCC}
-\toprule
-\textbf{Scen.} & $\bm T$ & AR-N & AR-LSN & TVAR-N & 2S & Joint\\
-\midrule
-S0 & 512 & 1.003 & \textbf{1.001} & 1.118 & 1.219 & 1.001 \\
-S0 & 1024 & 1.001 & \textbf{1.000} & 1.138 & 1.223 & 1.000 \\
-S0 & 2048 & 1.000 & \textbf{1.000} & 1.052 & 1.094 & 1.000 \\
-S0 & 4096 & 1.000 & \textbf{1.000} & 1.041 & 1.174 & 1.000 \\
-\midrule
-S1 & 512 & 1.207 & 3.228 & 1.076 & 1.105 & \textbf{1.033} \\
-S1 & 1024 & 1.188 & 2.775 & 1.047 & 1.152 & \textbf{1.028} \\
-S1 & 2048 & 1.217 & 5.821 & \textbf{1.021} & 1.075 & 1.031 \\
-S1 & 4096 & 1.199 & 13.320 & 1.022 & 1.244 & \textbf{1.004} \\
-\midrule
-S2 & 512 & 1.394 & 4.427 & 1.056 & 1.283 & \textbf{1.007} \\
-S2 & 1024 & 1.401 & 4.599 & 1.055 & 1.289 & \textbf{1.003} \\
-S2 & 2048 & 1.402 & 5.520 & 1.019 & 1.107 & \textbf{1.001} \\
-S2 & 4096 & 1.393 & 6.614 & 1.031 & 1.185 & \textbf{1.001} \\
-\midrule
-S3 & 512 & 2.160 & 124.744 & 1.040 & 1.220 & \textbf{1.030} \\
-S3 & 1024 & 2.168 & 171.263 & 1.030 & 1.190 & \textbf{1.014} \\
-S3 & 2048 & 2.180 & 383.174 & 1.022 & 1.151 & \textbf{1.007} \\
-S3 & 4096 & 2.148 & 613.711 & 1.017 & 1.169 & \textbf{1.002} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\begin{proof}[Proof of Proposition~\ref{prop:bic}]
+\emph{Underfitting.} For $J<J_0$, some $\phi_i\notin V_J$, so the sieve model at resolution $J$ is misspecified. By the law of large numbers, $n^{-1}\{\ell_n(\hat{\bm\psi}_{J_0})-\ell_n(\hat{\bm\psi}_J)\}$ converges to a Kullback--Leibler divergence $\delta_J>0$ between the true conditional law and the closest member of the resolution-$J$ model. The difference of the penalties is $O(\log n)=o(n)$, so $\Pr(\mathrm{BIC}(J)>\mathrm{BIC}(J_0))\to1$.
+\emph{Overfitting.} For $J_0<J\le J_{\max}$, the models are nested and correctly specified. By Theorem~\ref{thm:joint} and the usual expansion, $2\{\ell_n(\hat{\bm\psi}_J)-\ell_n(\hat{\bm\psi}_{J_0})\}\dto\chi^2_{p(2^J-2^{J_0})}$, which is $O_p(1)$, whereas the difference of the penalties, $p(2^J-2^{J_0})\log n$, diverges. Since finitely many resolutions are compared, $\Pr(\hat J=J_0)\to1$.
+\end{proof}
 
 %% =====================================================================================
 \begin{adjustwidth}{-\extralength}{0cm}
 \reftitle{References}
 \begin{thebibliography}{999}
-
 \bibitem{Priestley1965}
 Priestley, M.B. Evolutionary spectra and non-stationary processes. \emph{J. R. Stat. Soc. Ser. B} \textbf{1965}, \emph{27}, 204--237.
 
@@ -1182,17 +508,14 @@ Chai, H.S.; Bailey, K.R. Use of log-skew-normal distribution in analysis of cont
 \bibitem{LinStoyanov2009}
 Lin, G.D.; Stoyanov, J. The logarithmic skew-normal distributions are moment-indeterminate. \emph{J. Appl. Probab.} \textbf{2009}, \emph{46}, 909--916.
 
+\bibitem{Hill1963}
+Hill, B.M. The three-parameter lognormal distribution and Bayesian analysis of a point-source epidemic. \emph{J. Am. Stat. Assoc.} \textbf{1963}, \emph{58}, 72--84.
+
 \bibitem{Henze1986}
 Henze, N. A probabilistic representation of the `skew-normal' distribution. \emph{Scand. J. Stat.} \textbf{1986}, \emph{13}, 271--275.
 
 \bibitem{CDV1993}
 Cohen, A.; Daubechies, I.; Vial, P. Wavelets on the interval and fast wavelet transforms. \emph{Appl. Comput. Harmon. Anal.} \textbf{1993}, \emph{1}, 54--81.
-
-\bibitem{DonohoJohnstone1994}
-Donoho, D.L.; Johnstone, I.M. Ideal spatial adaptation by wavelet shrinkage. \emph{Biometrika} \textbf{1994}, \emph{81}, 425--455.
-
-\bibitem{Hill1963}
-Hill, B.M. The three-parameter lognormal distribution and Bayesian analysis of a point-source epidemic. \emph{J. Am. Stat. Assoc.} \textbf{1963}, \emph{58}, 72--84.
 
 \bibitem{Smith1985}
 Smith, R.L. Maximum likelihood estimation in a class of nonregular cases. \emph{Biometrika} \textbf{1985}, \emph{72}, 67--90.
@@ -1200,27 +523,11 @@ Smith, R.L. Maximum likelihood estimation in a class of nonregular cases. \emph{
 \bibitem{AzzaliniCapitanio2014}
 Azzalini, A.; Capitanio, A. \emph{The Skew-Normal and Related Families}; Cambridge University Press: Cambridge, UK, 2014.
 
-\bibitem{AzzaliniArellano2013}
-Azzalini, A.; Arellano-Valle, R.B. Maximum penalized likelihood estimation for skew-normal and skew-$t$ distributions. \emph{J. Stat. Plan. Inference} \textbf{2013}, \emph{143}, 419--433.
-
-\bibitem{ChengAmin1983}
-Cheng, R.C.H.; Amin, N.A.K. Estimating parameters in continuous univariate distributions with a shifted origin. \emph{J. R. Stat. Soc. Ser. B} \textbf{1983}, \emph{45}, 394--403.
-
-\bibitem{Kunsch1995}
-K\"unsch, H.R. A note on causal solutions for locally stationary AR-processes. Preprint, ETH Z\"urich, 1995.
-
-\bibitem{Stoyanov2000}
-Stoyanov, J. Krein condition in probabilistic moment problems. \emph{Bernoulli} \textbf{2000}, \emph{6}, 939--949.
-
-\bibitem{Newey1997}
-Newey, W.K. Convergence rates and asymptotic normality for series estimators. \emph{J. Econom.} \textbf{1997}, \emph{79}, 147--168.
-
-\bibitem{GneitingRaftery2007}
-Gneiting, T.; Raftery, A.E. Strictly proper scoring rules, prediction, and estimation. \emph{J. Am. Stat. Assoc.} \textbf{2007}, \emph{102}, 359--378.
-
 \bibitem{BrockwellDavis1991}
 Brockwell, P.J.; Davis, R.A. \emph{Time Series: Theory and Methods}, 2nd ed.; Springer: New York, NY, USA, 1991.
 
+\bibitem{Kunsch1995}
+K\"unsch, H.R. A note on causal solutions for locally stationary AR-processes. Preprint, ETH Z\"urich, 1995.
 \end{thebibliography}
 \end{adjustwidth}
 \end{document}

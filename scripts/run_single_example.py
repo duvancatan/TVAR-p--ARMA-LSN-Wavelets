@@ -24,7 +24,7 @@ a = ap.parse_args()                                   # parse arguments
 
 rng = np.random.default_rng(a.seed)                   # random generator
 x, eps = S.simulate_tvar_lsn(a.T, C.SCENARIOS[a.scenario], a.mu, a.omega, a.alpha, rng=rng)  # data
-model = TVARLSN(p=2, wavelet="haar", rule="hard").fit(x)  # two-stage fit
+model = TVARLSN(p=2, wavelet="haar", rule="hard").fit(x)  # joint wavelet sieve ML fit (BIC resolution)
 print(model.summary())                                # estimates and standard errors
 print(f"true values: mu={a.mu}, omega={a.omega}, alpha={a.alpha}")  # for comparison
 
